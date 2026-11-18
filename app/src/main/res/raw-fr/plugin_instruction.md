@@ -1,14 +1,38 @@
-APK Builder Template fournit le Runtime Kit utilisé par AutoJs6 pour empaqueter des applications autonomes.
+APK Builder Template fournit le modèle d'application autonome et le cœur d'empaquetage de "Construire un APK" dans AutoJs6, qui transforme un script ou un projet en APK fonctionnant sans AutoJs6. Le plugin n'a ni icône ni interface; AutoJs6 l'appelle automatiquement pendant l'empaquetage, tout se déroule sur l'appareil et aucune source du projet n'est envoyée.
 
-Installez de préférence depuis un Centre de plugins AutoJs6 récent: il lit `compat-matrix.json`, choisit le build apparié à cet hôte, privilégie l'ABI exact de l'appareil et se replie sur universal. Pour une installation manuelle, utilisez le tag Release correspondant ou le suffixe autojs6- de la version du plugin; pour revenir depuis un build plus récent, désinstallez-le d'abord, car Android ne peut pas écraser l'application par une rétrogradation. L'hôte découvre le plugin via `org.autojs.plugin.APK_BUILDER` et lit `assets/runtime-kit/template.apk`.
+### Prise en main
 
-Un Runtime Kit peut couvrir explicitement un intervalle de correctifs vérifié. Son hôte exact de construction empaquette sans avertissement; un autre hôte dans l'intervalle continue avec un avertissement, tandis qu'un hôte hors intervalle est bloqué avant le transfert du modèle.
+1. Vérifiez que ce plugin est activé dans le Centre des plugins d'AutoJs6.
+2. Dans le gestionnaire de fichiers d'AutoJs6, ouvrez le menu d'un script ou d'un projet et choisissez "Construire un APK"; le menu de l'éditeur propose le même élément.
+3. Renseignez les informations de l'application et lancez l'empaquetage; AutoJs6 appelle automatiquement ce plugin pour produire l'APK.
 
-Le Runtime Kit empaqueté contient :
+### Fonctionnalités principales
 
-- `template.apk`
-- `template.apk.sha256`
-- `default_key_store.bks`
-- `runtime-kit.json`
+- **Appariement des versions**: chaque build du plugin correspond à une version d'AutoJs6, indiquée par le suffixe à la fin du nom de version (par exemple `+autojs6-6.8.0`); le Centre des plugins choisit le build adapté à l'AutoJs6 actuel et à l'architecture de l'appareil.
+- **Signature**: un keystore par défaut est intégré, et un keystore personnalisé peut être utilisé lors de l'empaquetage.
+- **Empaquetage sur l'appareil**: l'empaquetage se fait sur le même appareil; AutoJs6 vérifie l'APK produit par le plugin avant de l'enregistrer et conserve la sortie précédente en cas d'échec.
 
-L'empaquetage s'exécute entièrement dans le processus du plugin sur le même appareil Android ; le code du projet n'est pas envoyé. AutoJs6 contrôle la confiance et la compatibilité puis valide indépendamment l'APK renvoyé. La capacité héritée `supportsRemoteBuild` est toujours déclarée pour les hôtes qui la lisent encore ; ce n'est plus un commutateur de compilation.
+### Prérequis
+
+- Android 7.0 ou version ultérieure, AutoJs6 6.8.0 ou version ultérieure.
+- La version d'AutoJs6 doit correspondre au build du plugin: dans la plage compatible sans correspondance exacte, un avertissement s'affiche; hors de la plage, l'empaquetage est impossible.
+
+### Questions fréquentes
+
+**Cas où "Le modèle APK Builder est indisponible" s'affiche**
+
+Ce message apparaît lorsque ce plugin n'est pas installé, est désactivé ou ne correspond pas à l'AutoJs6 actuel. Appuyez sur "Centre des plugins" dans la boîte de dialogue, installez ou activez le build correspondant à l'AutoJs6 actuel, puis réessayez.
+
+**Raisons d'un avertissement de version avant l'empaquetage**
+
+Le build du plugin vise une autre version d'AutoJs6, mais la version actuelle se trouve dans sa plage compatible déclarée. Appuyez sur "Continuer avec le modèle du plugin" pour poursuivre, même si l'application générée risque de ne pas fonctionner correctement; après la mise à jour vers le build correspondant dans le Centre des plugins, l'avertissement disparaît.
+
+**Raisons pour lesquelles le Centre des plugins demande de désinstaller avant d'installer**
+
+Lorsque le build correspondant à l'AutoJs6 actuel a une version inférieure à celle installée (par exemple après un retour à une version antérieure d'AutoJs6), Android n'autorise pas l'installation d'une version inférieure par-dessus; désinstallez d'abord ce plugin, puis installez-le.
+
+**Raisons de l'absence d'icône sur l'écran d'accueil**
+
+Le plugin n'a pas d'entrée propre et n'est appelé par AutoJs6 que pendant l'empaquetage. Son installation peut être vérifiée dans la liste des applications des paramètres du système.
+
+Les paramètres d'empaquetage d'un projet sont décrits dans [Documentation AutoJs6 > Configuration du projet](https://docs.autojs6.com/#/projectConfig); les autres informations se trouvent sur la [page du projet](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template).

@@ -86,5 +86,43 @@
   "p_roadmap_plugin_managed": "ROADMAP.md 以可核查清單追蹤正式外掛託管建置, 發布候選, 分 ABI 交付, 相容性, 安全證據與 GA 後保證. 歡迎透過 Issues 參與討論.",
   "h3_links": "相關連結",
   "text_link_autojs6_repo": "AutoJs6 主專案",
-  "text_link_autojs6_docs": "AutoJs6 文件"
+  "text_link_autojs6_docs": "AutoJs6 文件",
+  "instruction_p_what": "APK Builder Template 為 AutoJs6 的 \"打包應用\" 提供獨立應用程式範本與打包核心, 用於把指令碼或專案打包成不安裝 AutoJs6 也能執行的 APK. 外掛沒有圖示和介面, 打包時由 AutoJs6 自動呼叫, 全部過程在本機完成, 不會上傳專案原始碼.",
+  "instruction_h3_start": "開始使用",
+  "instruction_start_steps": [
+    "確認 AutoJs6 外掛中心裡本外掛已啟用.",
+    "在 AutoJs6 檔案管理器中開啟指令碼或專案的選單, 選擇 \"打包應用\"; 編輯器的選單中也有這一項.",
+    "填寫應用程式資訊並開始打包, AutoJs6 會自動呼叫本外掛產生 APK."
+  ],
+  "instruction_h3_features": "主要功能",
+  "instruction_features": [
+    "**版本配套**: 每個外掛建置對應一個 AutoJs6 版本, 版本名稱末尾的後綴 (例如 `+autojs6-6.8.0`) 標出配套版本; 外掛中心依目前 AutoJs6 與本機架構選擇建置.",
+    "**簽署**: 內建預設簽署金鑰庫, 也可以在打包時使用自訂金鑰庫.",
+    "**本機打包**: 打包在同一部裝置上完成; AutoJs6 複核外掛產生的 APK 後才儲存, 打包失敗時保留先前的輸出."
+  ],
+  "instruction_h3_requirements": "執行需求",
+  "instruction_requirements": [
+    "Android 7.0 或更高版本, AutoJs6 6.8.0 或更高版本.",
+    "AutoJs6 版本需要與外掛建置配套: 位於相容區間內但不完全一致時會提示風險, 超出區間時不能打包."
+  ],
+  "instruction_h3_faq": "常見問題",
+  "instruction_faq": [
+    {
+      "q": "提示 \"打包應用程式範本不可用\" 的處理",
+      "a": "本外掛未安裝, 已被關閉或與目前 AutoJs6 不配套時會出現該提示. 點對話方塊中的 \"外掛中心\", 安裝或啟用與目前 AutoJs6 配套的建置後重試."
+    },
+    {
+      "q": "打包前提示版本不完全相符的原因",
+      "a": "外掛建置與目前 AutoJs6 版本不同, 但位於其宣告的相容區間內. 點 \"繼續使用外掛範本\" 可以繼續打包, 但產生的應用程式可能無法正常執行; 在外掛中心更新為配套建置後該提示即消失."
+    },
+    {
+      "q": "外掛中心要求先解除安裝再安裝的原因",
+      "a": "與目前 AutoJs6 配套的外掛建置版本低於已安裝的版本時 (例如 AutoJs6 回退到舊版本), Android 不允許覆蓋安裝較低的版本, 需要先解除安裝本外掛再安裝."
+    },
+    {
+      "q": "桌面上沒有外掛圖示的原因",
+      "a": "外掛沒有獨立入口, 只在打包時由 AutoJs6 呼叫. 可在系統設定的應用程式清單中確認已經安裝."
+    }
+  ],
+  "instruction_p_more": "專案的打包設定見 [AutoJs6 文件 > 專案設定]({{ autojs6_docs_url }}/#/projectConfig), 其他資訊見 [專案主頁]({{ repo_url }})."
 }

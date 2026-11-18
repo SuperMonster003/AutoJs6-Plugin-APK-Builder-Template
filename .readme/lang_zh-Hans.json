@@ -86,5 +86,43 @@
   "p_roadmap_plugin_managed": "ROADMAP.md 以可核查清单跟踪正式插件托管构建, 发布候选, 分 ABI 交付, 兼容性, 安全证据与 GA 后保证. 欢迎通过 Issues 参与讨论.",
   "h3_links": "相关链接",
   "text_link_autojs6_repo": "AutoJs6 主项目",
-  "text_link_autojs6_docs": "AutoJs6 文档"
+  "text_link_autojs6_docs": "AutoJs6 文档",
+  "instruction_p_what": "APK Builder Template 为 AutoJs6 的 \"打包应用\" 提供独立应用模板与打包核心, 用于把脚本或项目打包成不安装 AutoJs6 也能运行的 APK. 插件没有图标和界面, 打包时由 AutoJs6 自动调用, 全部过程在本机完成, 不会上传项目源码.",
+  "instruction_h3_start": "开始使用",
+  "instruction_start_steps": [
+    "确认 AutoJs6 插件中心里本插件已启用.",
+    "在 AutoJs6 文件管理器中打开脚本或项目的菜单, 选择 \"打包应用\"; 编辑器的菜单中也有这一项.",
+    "填写应用信息并开始打包, AutoJs6 会自动调用本插件生成 APK."
+  ],
+  "instruction_h3_features": "主要功能",
+  "instruction_features": [
+    "**版本配套**: 每个插件构建对应一个 AutoJs6 版本, 版本名末尾的后缀 (例如 `+autojs6-6.8.0`) 标出配套版本; 插件中心按当前 AutoJs6 与本机架构选择构建.",
+    "**签名**: 内置默认签名库, 也可以在打包时使用自定义签名库.",
+    "**本机打包**: 打包在同一台设备上完成; AutoJs6 复核插件生成的 APK 后才保存, 打包失败时保留之前的输出."
+  ],
+  "instruction_h3_requirements": "运行要求",
+  "instruction_requirements": [
+    "Android 7.0 或更高版本, AutoJs6 6.8.0 或更高版本.",
+    "AutoJs6 版本需要与插件构建配套: 位于兼容区间内但不完全一致时会提示风险, 超出区间时不能打包."
+  ],
+  "instruction_h3_faq": "常见问题",
+  "instruction_faq": [
+    {
+      "q": "提示 \"打包应用模板不可用\" 的处理",
+      "a": "本插件未安装, 已被关闭或与当前 AutoJs6 不配套时会出现该提示. 点对话框中的 \"插件中心\", 安装或启用与当前 AutoJs6 配套的构建后重试."
+    },
+    {
+      "q": "打包前提示版本不完全匹配的原因",
+      "a": "插件构建与当前 AutoJs6 版本不同, 但位于其声明的兼容区间内. 点 \"继续使用插件模板\" 可以继续打包, 但生成的应用可能无法正常运行; 在插件中心更新为配套构建后该提示即消失."
+    },
+    {
+      "q": "插件中心要求先卸载再安装的原因",
+      "a": "与当前 AutoJs6 配套的插件构建版本低于已安装的版本时 (例如 AutoJs6 回退到旧版本), Android 不允许覆盖安装较低的版本, 需要先卸载本插件再安装."
+    },
+    {
+      "q": "桌面上没有插件图标的原因",
+      "a": "插件没有独立入口, 只在打包时由 AutoJs6 调用. 可在系统设置的应用列表中确认已经安装."
+    }
+  ],
+  "instruction_p_more": "项目的打包配置见 [AutoJs6 文档 > 项目配置]({{ autojs6_docs_url }}/#/projectConfig), 其他信息见 [项目主页]({{ repo_url }})."
 }

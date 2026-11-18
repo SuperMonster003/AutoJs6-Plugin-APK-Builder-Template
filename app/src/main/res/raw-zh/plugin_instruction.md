@@ -1,14 +1,38 @@
-APK Builder Template 为 AutoJs6 打包独立应用提供 Runtime Kit.
+APK Builder Template 为 AutoJs6 的 "打包应用" 提供独立应用模板与打包核心, 用于把脚本或项目打包成不安装 AutoJs6 也能运行的 APK. 插件没有图标和界面, 打包时由 AutoJs6 自动调用, 全部过程在本机完成, 不会上传项目源码.
 
-建议从新版 AutoJs6 插件中心安装: 它会读取 `compat-matrix.json`, 自动选择与当前宿主配套的构建, 优先使用设备精确 ABI, 缺失时回退 universal. 手动安装时请按 Release 标签或插件版本名中的 autojs6- 后缀确认配套宿主; 若需从新版插件回退, 请先卸载, 因为 Android 不支持降级覆盖安装. 宿主通过 `org.autojs.plugin.APK_BUILDER` 发现插件, 并读取 `assets/runtime-kit/template.apk`.
+### 开始使用
 
-Runtime Kit 可显式覆盖经验证的补丁区间. 实际构建所用宿主可无提示打包; 区间内其他宿主会在警告后继续, 区间外宿主则在模板传输前被阻止.
+1. 确认 AutoJs6 插件中心里本插件已启用.
+2. 在 AutoJs6 文件管理器中打开脚本或项目的菜单, 选择 "打包应用"; 编辑器的菜单中也有这一项.
+3. 填写应用信息并开始打包, AutoJs6 会自动调用本插件生成 APK.
 
-内置 Runtime Kit 包含:
+### 主要功能
 
-- `template.apk`
-- `template.apk.sha256`
-- `default_key_store.bks`
-- `runtime-kit.json`
+- **版本配套**: 每个插件构建对应一个 AutoJs6 版本, 版本名末尾的后缀 (例如 `+autojs6-6.8.0`) 标出配套版本; 插件中心按当前 AutoJs6 与本机架构选择构建.
+- **签名**: 内置默认签名库, 也可以在打包时使用自定义签名库.
+- **本机打包**: 打包在同一台设备上完成; AutoJs6 复核插件生成的 APK 后才保存, 打包失败时保留之前的输出.
 
-打包完全在同一台 Android 设备的插件进程内完成, 不上传项目源码. AutoJs6 负责信任与兼容准入, 并独立复核插件返回的 APK. 旧 `supportsRemoteBuild` 能力始终声明, 供仍读取它的宿主使用, 不再是构建期开关.
+### 运行要求
+
+- Android 7.0 或更高版本, AutoJs6 6.8.0 或更高版本.
+- AutoJs6 版本需要与插件构建配套: 位于兼容区间内但不完全一致时会提示风险, 超出区间时不能打包.
+
+### 常见问题
+
+**提示 "打包应用模板不可用" 的处理**
+
+本插件未安装, 已被关闭或与当前 AutoJs6 不配套时会出现该提示. 点对话框中的 "插件中心", 安装或启用与当前 AutoJs6 配套的构建后重试.
+
+**打包前提示版本不完全匹配的原因**
+
+插件构建与当前 AutoJs6 版本不同, 但位于其声明的兼容区间内. 点 "继续使用插件模板" 可以继续打包, 但生成的应用可能无法正常运行; 在插件中心更新为配套构建后该提示即消失.
+
+**插件中心要求先卸载再安装的原因**
+
+与当前 AutoJs6 配套的插件构建版本低于已安装的版本时 (例如 AutoJs6 回退到旧版本), Android 不允许覆盖安装较低的版本, 需要先卸载本插件再安装.
+
+**桌面上没有插件图标的原因**
+
+插件没有独立入口, 只在打包时由 AutoJs6 调用. 可在系统设置的应用列表中确认已经安装.
+
+项目的打包配置见 [AutoJs6 文档 > 项目配置](https://docs.autojs6.com/#/projectConfig), 其他信息见 [项目主页](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template).
