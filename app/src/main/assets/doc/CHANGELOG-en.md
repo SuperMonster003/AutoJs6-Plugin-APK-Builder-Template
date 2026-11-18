@@ -4,6 +4,12 @@
 
 ******
 
+# v1.3.0
+
+###### 2026/11/18
+
+* `Feature` Packaged apps can keep only selected languages: the retained languages option on the build page (project config field locales) removes the interface text and language files of all other languages, the system app language list shows only the retained languages, and the APK gets smaller; default resources and English are always kept, and all languages are kept when nothing is set
+
 # v1.2.27
 
 ###### 2026/11/03

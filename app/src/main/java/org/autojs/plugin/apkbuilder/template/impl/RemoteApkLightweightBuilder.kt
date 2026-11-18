@@ -72,6 +72,19 @@ internal class RemoteApkLightweightBuilder(
         progress(ApkBuildProgress(ApkBuildProgress.STEP_BUILD, "Replacing app icon", null))
         replaceAppIconIfProvided(buildDir)
 
+        val localeWarnings = ArrayList<String>()
+        projectConfig.locales?.let { locales ->
+            ensureActive()
+            progress(
+                ApkBuildProgress(
+                    ApkBuildProgress.STEP_BUILD,
+                    "Removing languages that are not retained",
+                    locales.joinToString(", "),
+                )
+            )
+            trimResourceLocales(buildDir, locales, localeWarnings)
+        }
+
         ensureActive()
         progress(ApkBuildProgress(ApkBuildProgress.STEP_BUILD, "Rewriting resources.arsc", projectConfig.packageName))
         rewriteResourcesArsc(buildDir, projectConfig.packageName)
@@ -87,7 +100,7 @@ internal class RemoteApkLightweightBuilder(
             updatedProjectConfigJson = updatedProjectConfigJson,
             warnings = arrayListOf(
                 "Remote APK build currently uses a lightweight plugin-side builder.",
-            ),
+            ).apply { addAll(localeWarnings) },
             extras = Bundle().apply {
                 putString("builder", "lightweight")
                 putString("workspace", workspace.root.path)
@@ -448,6 +461,24 @@ internal class RemoteApkLightweightBuilder(
                 output.flush()
             }
         }
+    }
+
+    /** Runs before the package name rewrite so ARSCLib still sees the template package. */
+    private fun trimResourceLocales(
+        buildDir: File,
+        locales: List<RemoteLocaleTag>,
+        warnings: MutableList<String>,
+    ) {
+        val result = RemoteApkLocaleTrimmer.trim(buildDir, locales, ::ensureActive)
+        if (result.unknownTags.isNotEmpty()) {
+            warnings += "Project locales not provided by the template were ignored: ${result.unknownTags.joinToString(", ")}"
+        }
+        Log.d(
+            TAG,
+            "Retained languages ${result.retainedLocales}, removed ${result.removedLocales}; " +
+                "resources.arsc ${result.arscBytesBefore} -> ${result.arscBytesAfter} bytes; " +
+                "${result.deletedFiles.size} language files deleted.",
+        )
     }
 
     private fun rewriteResourcesArsc(buildDir: File, packageName: String) {

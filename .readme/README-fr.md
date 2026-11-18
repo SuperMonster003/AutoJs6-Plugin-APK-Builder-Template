@@ -237,6 +237,12 @@ ROADMAP.md suit sous forme de liste vérifiable le build formel géré par le pl
 
 ******
 
+# v1.3.0
+
+###### 2026/11/18
+
+* `Fonctionnalité` Les applications empaquetées peuvent ne garder que certaines langues : l'option des langues conservées de la page de génération (champ locales de la configuration du projet) retire les textes d'interface et les fichiers des autres langues, la liste des langues de l'application du système n'affiche que les langues conservées et l'APK est plus léger ; les ressources par défaut et l'anglais sont toujours conservés, et toutes les langues le sont si rien n'est défini
+
 # v1.2.27
 
 ###### 2026/11/03
@@ -248,12 +254,6 @@ ROADMAP.md suit sous forme de liste vérifiable le build formel géré par le pl
 ###### 2026/10/22
 
 * `Fonctionnalité` Runtime Kit (AutoJs6 6.8.0 / 5850): Contrôle des tâches ai.agent, événements et contexte/résultats des scripts enregistrés pour Node.js, Bun et Workers, avec autorisation explicite des applications empaquetées
-
-# v1.2.25
-
-###### 2026/10/22
-
-* `Fonctionnalité` Génération de texte IA, flux, catalogue de modèles et sessions persistantes pour Node.js, Bun et Workers, avec annulation et consentement par application dans 3-Stone AI
 
 ##### Pour plus d'historique
 

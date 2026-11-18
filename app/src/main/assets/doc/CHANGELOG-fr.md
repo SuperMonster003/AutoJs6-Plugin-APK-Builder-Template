@@ -4,6 +4,12 @@
 
 ******
 
+# v1.3.0
+
+###### 2026/11/18
+
+* `Fonctionnalité` Les applications empaquetées peuvent ne garder que certaines langues : l'option des langues conservées de la page de génération (champ locales de la configuration du projet) retire les textes d'interface et les fichiers des autres langues, la liste des langues de l'application du système n'affiche que les langues conservées et l'APK est plus léger ; les ressources par défaut et l'anglais sont toujours conservés, et toutes les langues le sont si rien n'est défini
+
 # v1.2.27
 
 ###### 2026/11/03

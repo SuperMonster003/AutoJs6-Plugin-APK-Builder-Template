@@ -136,6 +136,7 @@ object ApkBuilderTemplateMetadata {
                     ApkBuilderTemplateCapabilityKeys.KEYSTORE_API_VERSION,
                     ApkBuilderTemplateProtocol.KEYSTORE_VERSION,
                 )
+                putBoolean(ApkBuilderTemplateCapabilityKeys.SUPPORTS_PROJECT_LOCALES, BuildConfig.ENABLE_APK_BUILD)
             },
         )
     }

@@ -18,6 +18,8 @@ internal data class RemoteProjectConfig(
     val permissions: List<String>?,
     val signatureScheme: String,
     val splashVisible: Boolean,
+    /** Retained languages; null keeps every language (field missing, null or empty). */
+    val locales: List<RemoteLocaleTag>? = null,
 )
 
 /** Parses project JSON without allowing coercion or unbounded values into binary editors. */
@@ -43,6 +45,7 @@ internal object RemoteProjectConfigParser {
     private const val KEY_ABIS = "abis"
     private const val KEY_LIBS = "libs"
     private const val KEY_PERMISSIONS = "permissions"
+    internal const val KEY_LOCALES = "locales"
     private const val KEY_SIGNATURE_SCHEME = "signatureScheme"
     private const val KEY_LAUNCH_CONFIG = "launchConfig"
     private const val KEY_SPLASH_VISIBLE = "splashVisible"
@@ -148,6 +151,7 @@ internal object RemoteProjectConfigParser {
             val permissions = parseStringArray(json, KEY_PERMISSIONS)
             val signatureScheme = parseSignatureScheme(json)
             val splashVisible = parseSplashVisibility(json)
+            val locales = parseLocales(json)
             validateBuildObject(json)
 
             return RemoteProjectConfig(
@@ -162,6 +166,7 @@ internal object RemoteProjectConfigParser {
                 permissions = permissions,
                 signatureScheme = signatureScheme,
                 splashVisible = splashVisible,
+                locales = locales,
             )
         } catch (error: IOException) {
             throw error
@@ -259,6 +264,16 @@ internal object RemoteProjectConfigParser {
             throw IOException("Project signatureScheme is invalid.")
         }
         return schemes.joinToString(" + ")
+    }
+
+    private fun parseLocales(json: JSONObject): List<RemoteLocaleTag>? {
+        return normalizeLocales(parseStringArray(json, KEY_LOCALES))
+    }
+
+    /** Missing or empty keeps every language; otherwise tags are validated and de-duplicated after normalization. */
+    internal fun normalizeLocales(values: List<String>?): List<RemoteLocaleTag>? {
+        if (values.isNullOrEmpty()) return null
+        return values.map(RemoteApkLocaleSelection::parseRequestedTag).distinct()
     }
 
     private fun parseSplashVisibility(json: JSONObject): Boolean {

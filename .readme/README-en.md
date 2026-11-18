@@ -237,6 +237,12 @@ ROADMAP.md tracks the formal plugin-managed build path, release candidates, per-
 
 ******
 
+# v1.3.0
+
+###### 2026/11/18
+
+* `Feature` Packaged apps can keep only selected languages: the retained languages option on the build page (project config field locales) removes the interface text and language files of all other languages, the system app language list shows only the retained languages, and the APK gets smaller; default resources and English are always kept, and all languages are kept when nothing is set
+
 # v1.2.27
 
 ###### 2026/11/03
@@ -248,12 +254,6 @@ ROADMAP.md tracks the formal plugin-managed build path, release candidates, per-
 ###### 2026/10/22
 
 * `Feature` Runtime Kit (AutoJs6 6.8.0 / 5850): ai.agent task controls, events and registered-script context/results for Node.js, Bun and Workers, with explicit authorization for packaged applications
-
-# v1.2.25
-
-###### 2026/10/22
-
-* `Feature` AI text generation, streaming, model catalog and persistent sessions for Node.js, Bun and Workers, with cancellation and per-app consent in 3-Stone AI for packaged apps
 
 ##### For more release history
 

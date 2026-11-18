@@ -4,6 +4,12 @@
 
 ******
 
+# v1.3.0
+
+###### 2026/11/18
+
+* `Función` Las aplicaciones empaquetadas pueden conservar solo algunos idiomas: la opción de idiomas conservados de la página de compilación (campo locales de la configuración del proyecto) elimina los textos de interfaz y los archivos de los demás idiomas, la lista de idiomas de la aplicación del sistema muestra solo los conservados y el APK ocupa menos; los recursos predeterminados y el inglés se conservan siempre, y sin configuración se conservan todos los idiomas
+
 # v1.2.27
 
 ###### 2026/11/03

@@ -30,4 +30,7 @@ object ApkBuilderTemplateCapabilityKeys {
     const val REMOTE_BUILD_API_VERSION = "remoteBuildApiVersion"
     const val SUPPORTS_KEYSTORE_OPERATIONS = "supportsKeyStoreOperations"
     const val KEYSTORE_API_VERSION = "apkBuilderKeyStoreApiVersion"
+
+    /** Boolean: the builder honors project.json `locales` (retained languages) and removes the other languages. */
+    const val SUPPORTS_PROJECT_LOCALES = "supportsProjectLocales"
 }

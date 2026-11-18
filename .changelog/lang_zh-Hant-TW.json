@@ -5,6 +5,12 @@
   "changelog_label_improvement": "優化",
   "changelog_label_dependency": "相依性",
   "$data": {
+    "v1.3.0": {
+      "released_date": "2026/11/18",
+      "feature": [
+        "打包應用程式可只保留部分語言: 依打包頁的保留語言選項 (專案設定 locales 欄位) 移除其餘語言的介面文字與語言檔案, 系統的應用程式語言清單只列出保留的語言, 安裝檔隨之縮小; 預設資源與英文一律保留, 未設定時保留全部語言"
+      ]
+    },
     "v1.2.27": {
       "released_date": "2026/11/03",
       "fix": [

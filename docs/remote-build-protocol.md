@@ -31,6 +31,7 @@ Node.js 的运行时所有权与 APK 打包边界由 `docs/remote-build-node-pac
 | `apkBuilderRemoteBuildProtocolVersion` | Int | 旧实验宿主的配套协议版本 |
 | `remoteBuildApiVersion` | Int | 旧实验代码编译上限，即 `REMOTE_BUILD_VERSION` |
 | `remoteBuildStatus` | String | 旧键，固定为 `enabled` |
+| `supportsProjectLocales` | Boolean | 构建器按 `projectConfigJson.locales` 裁掉未保留的语言 (见 3.3.1); 缺失或 `false` 时宿主不显示 "保留语言" 选项, 旧插件忽略该字段并保留全部语言 |
 
 宿主的协商顺序:
 
@@ -149,6 +150,7 @@ TypeScript 暂存密文头却未列入路径清单时, 必须在普通脚本加�
 | `permissions` | 可选 | 覆写 Manifest 权限清单; 最多 512 项、单项 255 UTF-8 bytes |
 | `signatureScheme` | 可选 | 默认 `V1 + V2`; 字符串中出现的 `V1` / `V2` / `V3` / `V4` 决定签名方案 |
 | `launchConfig.splashVisible` | 可选 | 默认 `true` |
+| `locales` | 可选 | 保留语言; 缺省, `null` 或空数组 = 全部保留 (模板资源原样带过); 规则见 3.3.1 |
 | `build.id/number/time` | 可选输入 | 插件生成新的 id / number / time, 经 `updatedProjectConfigJson` 返回 |
 
 Node.js 不属于当前 APK 打包协议的成功路径。宿主在创建缓存/归档或打开 Binder 会话之前检查 `libs` 中的旧 Node 标签,
@@ -160,6 +162,28 @@ Node.js 不属于当前 APK 打包协议的成功路径。宿主在创建缓存/
 整个字符串必须是一个完整根对象; 相邻对象、尾随 token、未平衡分隔符、超过 64 层、控制字符、未配对 surrogate 与未知类型均
 失败关闭。项目图标另外限制为压缩文件最多 16 MiB、宽高各最多 4,096、总像素最多 4,194,304；插件先执行 bounds-only
 解码，越界时不进入完整 bitmap 分配，metadata/完整解码异常或 OOM 只返回固定安全错误。
+
+### 3.3.1 保留语言 (`locales`)
+
+字段与能力标志在 2026-11-18 定稿 (宿主 inrt-slim P3.2; 宿主打包页在 P3.3). 宿主只在插件声明
+`supportsProjectLocales=true` 时写这个字段.
+
+- 取值: 字符串数组, 每项是 BCP 47 语言标签的子集 `language[-Script][-REGION]` (语言 2 - 3 个字母, 文字 4 个字母,
+  地区 2 个字母或 3 位数字), 大小写不敏感, 分隔符只接受 `-`. 与其他数组一样最多 512 项, 单项 255 UTF-8 bytes,
+  原文不得重复; 规范化后重复的项合并. 推荐值就是宿主语言列表的标签: `zh-Hans`, `zh-Hant-HK`, `zh-Hant-TW`, `en`,
+  `fr`, `es`, `ja`, `ko`, `ru`, `ar`. 不合语法的项 (例如 `zh_TW`, `zh-rTW`, 带变体或扩展) 使构建失败.
+- 缺省, `null` 或 `[]`: 全部保留, 不读写 `resources.arsc` 的语言部分, 产物与旧插件一致.
+- 非空时的有效集合 = 所列标签 + `en`. 默认资源 (无语言限定) 始终保留; `en` 始终保留, 因为模板的默认资源里有一批
+  未翻译的旧字符串 (9 月模板 158 条为中文), 而且多语言偏好的设备在缺少 `values-en` 时会选中排在后面的已保留语言.
+- 资源配置的保留规则: 语言限定配置 C 保留, 当且仅当某个有效标签 T 满足 C 的语言 = T 的语言, 两者的文字兼容
+  (中文未写文字时按地区推断: TW / HK / MO 为 `Hant`, 其余为 `Hans`), 且 C 没有地区或地区与 T 相同. 也就是 "应用语言为 T
+  时 Android 会用到的配置". 例: `zh-Hans` / `zh` / `zh-CN` 只保留 `values-zh`; `zh-Hant-HK` 只保留 `values-zh-rHK`;
+  `zh-Hant` (无地区) 不保留任何中文配置; `fr-CA` 保留 `values-fr`.
+- 未知标签 (语法正确, 但模板里没有能服务它的配置, `en` 除外): 忽略, 在 `ApkBuildResult.warnings` 里列出.
+- 同步处理: 被删配置独占引用的 `res/` 文件一并删除 (模板路径已缩短, 按 arsc 引用反查, 不按目录名); `xml/locales_config`
+  只保留仍有资源的语言 (`en` 始终保留), 系统 "应用语言" 列表因此只列保留的语言. 字符串池随之整理.
+- 顺序: 在换图标之后, 包名重写 (`zhao.arsceditor` `CloneArsc`) 之前, 用 ARSCLib 完成.
+- `updatedProjectConfigJson` 原样带回 `locales`, 不写入补上的 `en`.
 
 ### 3.4 归档布局与路径安全
 
@@ -373,8 +397,8 @@ python scripts/verify_remote_build_protocol_docs.py
 ```
 
 当前门禁从 AIDL/Kotlin 真源提取 11 个构建/密钥库方法、20 个 build request 字段、10 个 build result 字段、7 个 progress
-字段、11 个 extras 键、17 个 keystore request 字段、2 个 keystore result 字段、9 个正式/兼容 capability 键、4 个
-build status、6 个 step 与 4 个协议常量，共 101 个符号，并要求本文逐项出现。新增公开
+字段、11 个 extras 键、17 个 keystore request 字段、2 个 keystore result 字段、10 个正式/兼容 capability 键、4 个
+build status、6 个 step 与 4 个协议常量，共 102 个符号，并要求本文逐项出现。新增公开
 字段却未更新本文时 CI 失败。该检查只保证覆盖，不判断文字语义是否正确；G7 仍要求人工逐项复核。
 
 本仓库的会话端到端测试:
