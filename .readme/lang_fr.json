@@ -98,7 +98,8 @@
   "instruction_features": [
     "**Appariement des versions**: chaque build du plugin correspond à une version d'AutoJs6, indiquée par le suffixe à la fin du nom de version (par exemple `+autojs6-6.8.0`); le Centre des plugins choisit le build adapté à l'AutoJs6 actuel et à l'architecture de l'appareil.",
     "**Signature**: un keystore par défaut est intégré, et un keystore personnalisé peut être utilisé lors de l'empaquetage.",
-    "**Empaquetage sur l'appareil**: l'empaquetage se fait sur le même appareil; AutoJs6 vérifie l'APK produit par le plugin avant de l'enregistrer et conserve la sortie précédente en cas d'échec."
+    "**Empaquetage sur l'appareil**: l'empaquetage se fait sur le même appareil; AutoJs6 vérifie l'APK produit par le plugin avant de l'enregistrer et conserve la sortie précédente en cas d'échec.",
+    "**Options d'allègement**: avec AutoJs6 6.8.1 ou ultérieur, la page de génération permet de ne garder que certaines langues, de ne pas déclarer le service d'accessibilité ou le service d'écoute des notifications, et d'inclure au besoin la compilation DEX à l'exécution (nécessaire quand l'application empaquetée convertit en dex des jar de fichiers class à l'exécution; les jar du projet sont convertis lors de l'empaquetage et se chargent sans elle)."
   ],
   "instruction_h3_requirements": "Prérequis",
   "instruction_requirements": [

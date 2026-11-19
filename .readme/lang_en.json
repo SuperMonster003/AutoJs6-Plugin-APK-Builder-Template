@@ -98,7 +98,8 @@
   "instruction_features": [
     "**Version pairing**: each plugin build belongs to one AutoJs6 version, shown by the suffix at the end of the version name (for example `+autojs6-6.8.0`); the Plugin Center picks the build for the current AutoJs6 and the device architecture.",
     "**Signing**: a default keystore is built in, and a custom keystore can be used when packaging.",
-    "**On-device packaging**: packaging happens on the same device; AutoJs6 checks the APK produced by the plugin before saving it, and keeps the previous output when packaging fails."
+    "**On-device packaging**: packaging happens on the same device; AutoJs6 checks the APK produced by the plugin before saving it, and keeps the previous output when packaging fails.",
+    "**Slimming options**: with AutoJs6 6.8.1 or later, the build page can keep only some languages, leave out the accessibility service or the notification listener service, and include runtime DEX compilation when needed (required when the packaged app converts jars of class files to dex at run time; jars inside the project are converted while packaging and load without it)."
   ],
   "instruction_h3_requirements": "Requirements",
   "instruction_requirements": [

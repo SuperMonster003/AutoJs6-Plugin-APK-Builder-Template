@@ -39,4 +39,10 @@ object ApkBuilderTemplateCapabilityKeys {
      * (`false` leaves the service undeclared in the packaged app).
      */
     const val SUPPORTS_PROJECT_SERVICE_DECLARATIONS = "supportsProjectServiceDeclarations"
+
+    /**
+     * Boolean: the Runtime Kit carries a valid `dex-compiler` add-on and the builder appends it to apps whose project.json
+     * `libs` select "Runtime DEX Compilation". Absent or false with older kits, whose template carries R8 itself.
+     */
+    const val SUPPORTS_DEX_COMPILER_ADDON = "supportsDexCompilerAddon"
 }

@@ -98,7 +98,8 @@
   "instruction_features": [
     "**Emparejamiento de versiones**: cada compilación del plugin corresponde a una versión de AutoJs6, indicada por el sufijo al final del nombre de versión (por ejemplo `+autojs6-6.8.0`); el Centro de plugins elige la compilación para el AutoJs6 actual y la arquitectura del dispositivo.",
     "**Firma**: incluye un almacén de claves predeterminado, y se puede usar uno personalizado al empaquetar.",
-    "**Empaquetado en el dispositivo**: el empaquetado se hace en el mismo dispositivo; AutoJs6 revisa el APK generado por el plugin antes de guardarlo y conserva la salida anterior si el empaquetado falla."
+    "**Empaquetado en el dispositivo**: el empaquetado se hace en el mismo dispositivo; AutoJs6 revisa el APK generado por el plugin antes de guardarlo y conserva la salida anterior si el empaquetado falla.",
+    "**Opciones de reducción**: con AutoJs6 6.8.1 o posterior, la página de compilación permite conservar solo algunos idiomas, omitir el servicio de accesibilidad o el servicio de escucha de notificaciones e incluir la compilación DEX en tiempo de ejecución cuando haga falta (necesaria cuando la aplicación empaquetada convierte a dex jar de archivos class en tiempo de ejecución; los jar del proyecto se convierten al empaquetar y se cargan sin ella)."
   ],
   "instruction_h3_requirements": "Requisitos",
   "instruction_requirements": [

@@ -33,6 +33,7 @@ Node.js 的运行时所有权与 APK 打包边界由 `docs/remote-build-node-pac
 | `remoteBuildStatus` | String | 旧键，固定为 `enabled` |
 | `supportsProjectLocales` | Boolean | 构建器按 `projectConfigJson.locales` 裁掉未保留的语言 (见 3.3.1); 缺失或 `false` 时宿主不显示 "保留语言" 选项, 旧插件忽略该字段并保留全部语言 |
 | `supportsProjectServiceDeclarations` | Boolean | 构建器按 `projectConfigJson.accessibilityService` / `notificationListenerService` 删除对应的服务声明 (见 3.3.2); 缺失或 `false` 时宿主不显示这两个选项, 旧插件忽略这两个字段, 两个服务照常声明 |
+| `supportsDexCompilerAddon` | Boolean | 所带 Runtime Kit 有可用的 `dex-compiler` 附加件, 构建器在 `libs` 选中 `Runtime DEX Compilation` 时把它并入打包应用 (见 3.3.3); 缺失或 `false` 时宿主不显示 "运行时 DEX 编译" 选项 (旧 Runtime Kit 的模板自带 R8, 不需要) |
 
 宿主的协商顺序:
 
@@ -147,7 +148,7 @@ TypeScript 暂存密文头却未列入路径清单时, 必须在普通脚本加�
 | `versionCode` | 必需 | 正 32-bit 整数; 不接受字符串或浮点强制转换 |
 | `main` | 可选 | 目录源默认 `main.js`; 文件源强制写为 `main.js` |
 | `abis` | 可选 | 目标 ABI 清单; 提供后会裁剪其他 ABI; 只接受四种协议 ABI 且不得重复 |
-| `libs` | 可选 | 当前可打包能力标签包括 `OpenCV`, `Image Quantization`; `Embedded Node.js` 及其旧别名只作为迁移拒绝信号保留, 从不嵌入运行时; 与其他数组一样最多 512 项、单项 255 UTF-8 bytes |
+| `libs` | 可选 | 当前可打包能力标签包括 `OpenCV`, `Image Quantization`, `Runtime DEX Compilation` (见 3.3.3); `Embedded Node.js` 及其旧别名只作为迁移拒绝信号保留, 从不嵌入运行时; 与其他数组一样最多 512 项、单项 255 UTF-8 bytes |
 | `permissions` | 可选 | 覆写 Manifest 权限清单; 最多 512 项、单项 255 UTF-8 bytes |
 | `signatureScheme` | 可选 | 默认 `V1 + V2`; 字符串中出现的 `V1` / `V2` / `V3` / `V4` 决定签名方案 |
 | `launchConfig.splashVisible` | 可选 | 默认 `true` |
@@ -206,6 +207,42 @@ Node.js 不属于当前 APK 打包协议的成功路径。宿主在创建缓存/
 - 删除后, 打包应用不出现在系统的无障碍服务列表与通知使用权列表里; 运行时由宿主按自身包里是否声明了该组件判断, 调用相关 API
   时报出明确错误 (宿主 P1.5).
 - `updatedProjectConfigJson` 原样带回这两个字段.
+
+### 3.3.3 运行时 DEX 编译 (`libs` 中的 `Runtime DEX Compilation`) 与 `dex-compiler` 附加件
+
+字段与能力标志在 2026-11-19 定稿 (宿主 inrt-slim D3, S3, P2.4 / P2.6). AutoJs6 6.8.1 起的模板不带 R8 (D8); 打包应用在运行时把
+class jar 转成 dex (`runtime.loadJar` 等加载运行时才出现的 class jar) 需要 D8, 由 Runtime Kit 的附加件提供. 宿主只在插件声明
+`supportsDexCompilerAddon=true` 时显示该选项, 勾选时往 `libs` 写英文标签 `Runtime DEX Compilation`.
+
+- 选中规则: `libs` 的某一项去掉首尾空白后, 不区分大小写地等于 `Runtime DEX Compilation` 或别名 `runtime-dex-compilation`,
+  `runtime_dex_compilation`, `runtimedexcompilation`, `dex-compiler`, `dex_compiler`, `dexcompiler` (与宿主
+  `RemoteApkBuildRequestPreparer.isSelected` 相同). `r8` / `d8` 不是别名.
+- 附加件: Runtime Kit 的 `addons/dex-compiler/` 目录, 由 `runtime-kit.json#addons` 中 `id` 为 `dex-compiler` 的一项描述:
+
+  | 键 | 含义 |
+  |---|---|
+  | `directory` | 附加件在 Runtime Kit 里的目录, 必须在 `addons/` 下 |
+  | `library` / `desugaredLibrary` / `minSdk` | 来源与编译条件 (宿主 `libs.r8` 的坐标, 核心库脱糖配置的坐标, D8 的 `--min-api`) |
+  | `classCount` | 附加件定义的类数 |
+  | `dexFiles` | 按加载顺序的 dex 文件 (`classes.dex`, `classes2.dex`, ...), 每项 `path` / `sizeBytes` / `sha256` |
+  | `resources` | Java 资源, `path` 同时是附加件目录内的相对路径与 APK 内的路径 (目前为 `resources/new_api_database.ser`, `META-INF/services/...`, `r8-version.properties`) |
+
+- 选中且附加件可用时, 构建器在解开模板并放入构建输入之后: 把附加件的 dex 依次改名接在模板的 dex 之后 (模板有 `classes.dex` 到
+  `classesN.dex` 时追加为 `classes{N+1}.dex` 起, 模板的序号不连续时构建失败); 把资源放到各自的 APK 路径 (模板已有同名条目时构建失败);
+  每个文件边复制边核对 `sizeBytes` 与 `sha256`, 不一致时构建失败. 资源路径不得是清单, `resources.arsc`, dex, `lib/`, `res/`,
+  `assets/`, `kotlin/` 或 `META-INF/services/` 以外的 `META-INF/` 条目.
+- 选中但 Runtime Kit 没有可用的附加件 (旧 Runtime Kit 的模板自带 R8; 或附加件声明, 文件不完整): 模板原样打包, 在
+  `ApkBuildResult.warnings` 里写明 (`Runtime DEX Compilation is selected, but this Runtime Kit has no dex-compiler add-on; ...`).
+- 未选中: 附加件不进入打包应用. 打包应用遇到运行时的 class jar 时报出明确错误 (宿主 P2.2); 项目内的 jar / aar 由宿主在打包时
+  预编译为 dex (宿主 P2.5), 不需要选中.
+- 附加件由宿主 `:app:generateRuntimeKit` 生成: 对 `libs.r8` 的 jar 单独运行 D8 (`--release --min-api <minSdk>`, 使用应用的核心库
+  脱糖配置), Java 资源按宿主的打包规则取. D8 为脱糖库写出的 keep 规则同时交给 inrt release 的 L8, 使模板的 `j$` 库含有附加件调用的
+  成员; 生成任务逐个模板核对: 模板不含附加件的任何类与资源, 并含有 keep 规则列出的脱糖库类与成员名.
+- 插件构建 (`verifyApkBuilderRuntimeKit`) 与 CI 的 `scripts/verify_runtime_kit.py` 核对 `addons` 声明的每个文件的大小与 SHA-256
+  (没有 `addons` 的旧 Runtime Kit 照常通过); 插件运行时首次读取能力时打开每个附加件文件
+  确认存在, 结果缓存到进程结束.
+- 存储预检: 选中且附加件可用时, 附加件的字节数计入模板的展开估算.
+- `updatedProjectConfigJson` 原样带回 `libs`.
 
 ### 3.4 归档布局与路径安全
 
@@ -419,8 +456,8 @@ python scripts/verify_remote_build_protocol_docs.py
 ```
 
 当前门禁从 AIDL/Kotlin 真源提取 11 个构建/密钥库方法、20 个 build request 字段、10 个 build result 字段、7 个 progress
-字段、11 个 extras 键、17 个 keystore request 字段、2 个 keystore result 字段、11 个正式/兼容 capability 键、4 个
-build status、6 个 step 与 4 个协议常量，共 103 个符号，并要求本文逐项出现。新增公开
+字段、11 个 extras 键、17 个 keystore request 字段、2 个 keystore result 字段、12 个正式/兼容 capability 键、4 个
+build status、6 个 step 与 4 个协议常量，共 104 个符号，并要求本文逐项出现。新增公开
 字段却未更新本文时 CI 失败。该检查只保证覆盖，不判断文字语义是否正确；G7 仍要求人工逐项复核。
 
 本仓库的会话端到端测试:

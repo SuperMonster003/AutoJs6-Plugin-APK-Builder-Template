@@ -85,7 +85,10 @@ class RemoteApkBuildSession(
             requestWarnings += validateHostRequest(templateInfo)
             val storageEstimate = RemoteBuildStoragePolicy.estimate(
                 request = request,
-                templateArchiveBytes = templateInfo.templateSizeBytes,
+                templateArchiveBytes = templateInfo.templateSizeBytes +
+                    (ApkBuilderTemplateMetadata.dexCompilerAddon(appContext)
+                        ?.takeIf { RemoteDexCompilerAddon.isSelected(projectConfig.libs) }
+                        ?.totalBytes ?: 0L),
             )
             RemoteBuildStoragePolicy.requireAvailable(
                 availableBytes = usableSpaceProvider(appContext.cacheDir),

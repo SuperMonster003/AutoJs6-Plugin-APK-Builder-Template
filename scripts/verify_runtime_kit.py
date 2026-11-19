@@ -180,6 +180,49 @@ def parse_host_compatibility(
     return built_for, minimum, maximum, allow_patch_value
 
 
+def verify_addons(root: Path, meta: dict) -> list[str]:
+    """Checks every file of the optional "addons" array (AutoJs6 6.8.1+) and returns the add-on ids."""
+    addons = meta.get("addons")
+    if addons is None:
+        return []
+    require(isinstance(addons, list), "Runtime Kit addons must be a JSON array")
+    ids = []
+    for addon in addons:
+        require(isinstance(addon, dict), "Runtime Kit addons entries must be JSON objects")
+        addon_id = str(addon.get("id") or "").strip()
+        require(addon_id != "", "Runtime Kit add-on without id")
+        directory = str(addon.get("directory") or "")
+        require(
+            directory.startswith("addons/") and ".." not in directory.split("/"),
+            f"Runtime Kit add-on {addon_id} has an invalid directory: {directory!r}",
+        )
+        dex_files = addon.get("dexFiles") or []
+        require(isinstance(dex_files, list) and dex_files, f"Runtime Kit add-on {addon_id} declares no dex files")
+        resources = addon.get("resources") or []
+        require(isinstance(resources, list), f"Runtime Kit add-on {addon_id} resources must be a JSON array")
+        for entry in [*dex_files, *resources]:
+            require(isinstance(entry, dict), f"Runtime Kit add-on {addon_id} file entries must be JSON objects")
+            path = str(entry.get("path") or "")
+            require(
+                path != "" and ".." not in path.split("/"),
+                f"Runtime Kit add-on {addon_id} has an invalid file path: {path!r}",
+            )
+            actual = root / directory / path
+            require(actual.is_file(), f"Missing Runtime Kit add-on file: {actual}")
+            require(
+                entry.get("sizeBytes") == actual.stat().st_size,
+                f"Runtime Kit add-on file size mismatch: {directory}/{path} "
+                f"expected={entry.get('sizeBytes')} actual={actual.stat().st_size}",
+            )
+            expected_sha = str(entry.get("sha256") or "")
+            require(
+                SHA256_PATTERN.fullmatch(expected_sha) is not None and expected_sha == sha256(actual),
+                f"Runtime Kit add-on file SHA-256 mismatch: {directory}/{path}",
+            )
+        ids.append(addon_id)
+    return ids
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit("Usage: verify_runtime_kit.py <runtime-kit-dir>")
@@ -263,6 +306,7 @@ def main() -> None:
                 f"template.apk native ABI mismatch for {variant}: "
                 f"declared={supported_abis}, actual={sorted(native_abis)}",
             )
+    addon_ids = verify_addons(root, meta)
 
     print("Runtime Kit verified")
     print(f"  root: {root}")
@@ -275,6 +319,7 @@ def main() -> None:
     print(f"  hostCompatibility: {min_host_version_code}..{max_host_version_code}")
     print(f"  allowPatchVersionMismatch: {str(allow_patch_version_mismatch).lower()}")
     print(f"  templateSha256: {verified_sha256[template_rules['path']]}")
+    print(f"  addons: {', '.join(addon_ids) if addon_ids else 'none'}")
     print(f"  rules: {RULES_PATH}")
 
 

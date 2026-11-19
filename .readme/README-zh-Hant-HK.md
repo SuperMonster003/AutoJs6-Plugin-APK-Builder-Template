@@ -149,6 +149,7 @@ public-api.txt
 assets-manifest.json
 native-libs.json
 provenance.json
+addons/dex-compiler/ (AutoJs6 6.8.1+)
 ```
 
 #### 插件發現標識
@@ -243,6 +244,7 @@ ROADMAP.md 以可核查清單跟蹤正式插件託管構建, 發布候選, 分 A
 
 * `新增` 打包應用程式可只保留部分語言: 按打包頁的保留語言選項 (項目設定 locales 欄位) 移除其餘語言的介面文字與語言檔案, 系統的應用程式語言列表只列出保留的語言, 安裝套件隨之縮小; 預設資源與英文始終保留, 未設定時保留全部語言
 * `新增` 打包應用程式可不聲明無障礙服務或通知監聽服務: 按打包頁的對應選項 (項目設定 accessibilityService / notificationListenerService 欄位) 移除服務聲明, 打包應用程式不再出現在系統的無障礙服務列表或通知存取權列表中; 未設定時照常聲明
+* `新增` 打包應用程式可選擇附帶運行時 DEX 編譯: 勾選打包頁的運行時 DEX 編譯選項 (項目設定 libs 中的 Runtime DEX Compilation) 時, 併入 Runtime Kit 附帶的 R8 (D8) 編譯器, 打包應用程式可在運行時把含 class 檔案的 jar 轉換為 dex 後載入 (例如 runtime.loadJar); 未勾選時不帶編譯器, 安裝套件約小 6 MiB (需要與 AutoJs6 6.8.1 或更高版本配套的構建)
 
 # v1.2.27
 

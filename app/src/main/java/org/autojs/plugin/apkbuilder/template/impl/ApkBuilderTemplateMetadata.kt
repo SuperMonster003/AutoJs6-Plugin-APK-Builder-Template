@@ -3,23 +3,34 @@ package org.autojs.plugin.apkbuilder.template.impl
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import org.autojs.plugin.apkbuilder.template.ApkBuilderTemplateCapabilityKeys
 import org.autojs.plugin.apkbuilder.template.ApkBuilderTemplateInfo
 import org.autojs.plugin.apkbuilder.template.ApkBuilderTemplatePluginIds
 import org.autojs.plugin.apkbuilder.template.ApkBuilderTemplateProtocol
 import org.autojs.plugin.common.api.PluginCapabilityKeys
 import org.autojs.plugin.common.api.PluginInfo
+import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
 
 object ApkBuilderTemplateMetadata {
 
-    const val RUNTIME_KIT_JSON_ASSET = "runtime-kit/runtime-kit.json"
+    const val RUNTIME_KIT_ASSET_DIR = "runtime-kit"
+    const val RUNTIME_KIT_JSON_ASSET = "$RUNTIME_KIT_ASSET_DIR/runtime-kit.json"
     const val TEMPLATE_APK_ASSET = "runtime-kit/template.apk"
     const val DEFAULT_KEY_STORE_ASSET = "runtime-kit/default_key_store.bks"
     private const val TEMPLATE_SHA256_ASSET = "runtime-kit/template.apk.sha256"
 
+    private const val TAG = "ApkBuilderTemplateMeta"
+
     @Volatile
     private var cachedTemplateSizeBytes = -1L
+
+    /** The parsed dex-compiler add-on, or [NO_ADDON]; assets do not change while the plugin is installed. */
+    @Volatile
+    private var cachedDexCompilerAddon: Any? = null
+    private val NO_ADDON = Any()
 
     fun pluginInfo(context: Context): PluginInfo {
         val templateInfo = templateInfo(context)
@@ -141,8 +152,65 @@ object ApkBuilderTemplateMetadata {
                     ApkBuilderTemplateCapabilityKeys.SUPPORTS_PROJECT_SERVICE_DECLARATIONS,
                     BuildConfig.ENABLE_APK_BUILD,
                 )
+                putBoolean(
+                    ApkBuilderTemplateCapabilityKeys.SUPPORTS_DEX_COMPILER_ADDON,
+                    BuildConfig.ENABLE_APK_BUILD && dexCompilerAddon(context) != null,
+                )
             },
         )
+    }
+
+    /**
+     * The `dex-compiler` add-on declared in `runtime-kit.json` (AutoJs6 inrt-slim P2.4), or null when the Runtime Kit
+     * declares none (older kits, whose template carries R8) or the declaration or its files are unusable.
+     */
+    internal fun dexCompilerAddon(context: Context): RemoteDexCompilerAddon? {
+        cachedDexCompilerAddon?.let { return it as? RemoteDexCompilerAddon }
+        return synchronized(this) {
+            cachedDexCompilerAddon?.let { return@synchronized it as? RemoteDexCompilerAddon }
+            val addon = runCatching {
+                parseDexCompilerAddon(loadRuntimeKitOrNull(context))?.also { addon ->
+                    (addon.dexFiles + addon.resources).forEach { entry ->
+                        context.assets.open(addonAssetPath(addon, entry.path)).close()
+                    }
+                }
+            }.onFailure {
+                Log.w(TAG, "The dex-compiler add-on of the Runtime Kit is unusable.", it)
+            }.getOrNull()
+            cachedDexCompilerAddon = addon ?: NO_ADDON
+            addon
+        }
+    }
+
+    internal fun addonAssetPath(addon: RemoteDexCompilerAddon, path: String): String =
+        "$RUNTIME_KIT_ASSET_DIR/${addon.directory}/$path"
+
+    private fun parseDexCompilerAddon(kit: JSONObject?): RemoteDexCompilerAddon? {
+        val addons = kit?.optJSONArray("addons") ?: return null
+        for (index in 0 until addons.length()) {
+            val addon = addons.optJSONObject(index) ?: continue
+            if (addon.optString("id") != RemoteDexCompilerAddon.ID) continue
+            return RemoteDexCompilerAddon.of(
+                directory = addon.getString("directory"),
+                dexFiles = addonEntries(addon.getJSONArray("dexFiles")),
+                resources = addonEntries(addon.optJSONArray("resources") ?: JSONArray()),
+            )
+        }
+        return null
+    }
+
+    private fun addonEntries(array: JSONArray): List<RemoteDexCompilerAddon.Entry> {
+        if (array.length() > RemoteDexCompilerAddon.MAX_FILES) {
+            throw IOException("The dex-compiler add-on declares too many files.")
+        }
+        return (0 until array.length()).map { index ->
+            val entry = array.getJSONObject(index)
+            RemoteDexCompilerAddon.Entry(
+                path = entry.getString("path"),
+                sizeBytes = entry.getLong("sizeBytes"),
+                sha256 = entry.getString("sha256"),
+            )
+        }
     }
 
     private fun loadRuntimeKitOrNull(context: Context): JSONObject? {

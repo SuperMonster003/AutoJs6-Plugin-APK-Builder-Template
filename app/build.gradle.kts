@@ -366,6 +366,44 @@ fun validateRuntimeKitCompatibilityMetadata(
     return (minimum..maximum) to allowPatchValue
 }
 
+/**
+ * Runtime Kit add-ons (AutoJs6 inrt-slim P2.4): every file an add-on of `runtime-kit.json#addons` declares must exist
+ * with the declared size and SHA-256. Kits without add-ons (6.8.0 and older) pass unchanged.
+ * zh-CN: Runtime Kit 附加件: runtime-kit.json#addons 声明的每个文件都要存在且大小与 SHA-256 一致; 没有附加件的 Kit (6.8.0 及更早) 照常通过.
+ */
+@Suppress("UNCHECKED_CAST")
+fun verifyRuntimeKitAddons(runtimeKitDir: File, metadata: Map<String, Any?>) {
+    val addons = metadata["addons"] ?: return
+    require(addons is List<*>) { "Runtime Kit addons must be a JSON array" }
+    val sha256Pattern = Regex("[0-9a-f]{64}")
+    addons.forEach { rawAddon ->
+        val addon = rawAddon as? Map<String, Any?>
+            ?: throw IllegalArgumentException("Runtime Kit addons entries must be JSON objects")
+        val id = addon["id"]?.toString()?.takeIf { it.isNotBlank() }
+            ?: throw IllegalArgumentException("Runtime Kit add-on without id")
+        val directory = addon["directory"]?.toString()?.takeIf { it.startsWith("addons/") && ".." !in it.split('/') }
+            ?: throw IllegalArgumentException("Runtime Kit add-on $id has an invalid directory: ${addon["directory"]}")
+        val files = listOf("dexFiles", "resources").flatMap { key ->
+            (addon[key] as? List<*>).orEmpty().map { it as? Map<String, Any?> ?: emptyMap() }
+        }
+        require((addon["dexFiles"] as? List<*>).orEmpty().isNotEmpty()) { "Runtime Kit add-on $id declares no dex files" }
+        files.forEach { file ->
+            val path = file["path"]?.toString()?.takeIf { it.isNotBlank() && ".." !in it.split('/') }
+                ?: throw IllegalArgumentException("Runtime Kit add-on $id has an invalid file path: ${file["path"]}")
+            val actual = runtimeKitDir.resolve("$directory/$path")
+            require(actual.isFile) { "Missing Runtime Kit add-on file: $actual" }
+            val expectedSize = (file["sizeBytes"] as? Number)?.toLong()
+            require(expectedSize == actual.length()) {
+                "Runtime Kit add-on file size mismatch: $directory/$path expected=$expectedSize actual=${actual.length()}"
+            }
+            val expectedSha = file["sha256"]?.toString().orEmpty()
+            require(sha256Pattern.matches(expectedSha) && expectedSha == actual.sha256String()) {
+                "Runtime Kit add-on file SHA-256 mismatch: $directory/$path"
+            }
+        }
+    }
+}
+
 @Suppress("UNCHECKED_CAST")
 fun verifyRuntimeKit(
     runtimeKitDir: File,
@@ -412,6 +450,7 @@ fun verifyRuntimeKit(
     }
     val (templateVariant, templateSupportedAbis) = validateRuntimeKitVariantMetadata(metadata, rules)
     validateRuntimeKitCompatibilityMetadata(metadata, rules)
+    verifyRuntimeKitAddons(runtimeKitDir, metadata)
 
     val sha256Pattern = Regex("[0-9a-f]{64}")
     val artifactRules = rules["sha256Artifacts"] as? List<*>

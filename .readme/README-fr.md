@@ -149,6 +149,7 @@ public-api.txt
 assets-manifest.json
 native-libs.json
 provenance.json
+addons/dex-compiler/ (AutoJs6 6.8.1+)
 ```
 
 #### Identifiants De Découverte
@@ -243,6 +244,7 @@ ROADMAP.md suit sous forme de liste vérifiable le build formel géré par le pl
 
 * `Fonctionnalité` Les applications empaquetées peuvent ne garder que certaines langues : l'option des langues conservées de la page de génération (champ locales de la configuration du projet) retire les textes d'interface et les fichiers des autres langues, la liste des langues de l'application du système n'affiche que les langues conservées et l'APK est plus léger ; les ressources par défaut et l'anglais sont toujours conservés, et toutes les langues le sont si rien n'est défini
 * `Fonctionnalité` Les applications empaquetées peuvent ne pas déclarer le service d'accessibilité ou le service d'écoute des notifications : les options correspondantes de la page de génération (champs accessibilityService / notificationListenerService de la configuration du projet) retirent ces déclarations, et l'application n'apparaît plus dans la liste des services d'accessibilité ni dans celle de l'accès aux notifications du système ; les deux sont déclarés si rien n'est défini
+* `Fonctionnalité` Les applications empaquetées peuvent inclure la compilation DEX à l'exécution : lorsque l'option Compilation DEX à l'exécution de la page de génération est cochée (Runtime DEX Compilation dans le champ libs de la configuration du projet), le compilateur R8 (D8) fourni avec le Runtime Kit est ajouté, et l'application peut convertir en dex puis charger des jar de fichiers class à l'exécution (par exemple runtime.loadJar) ; sinon elle ne contient pas de compilateur et l'APK est plus léger d'environ 6 Mio (nécessite une version associée à AutoJs6 6.8.1 ou ultérieur)
 
 # v1.2.27
 

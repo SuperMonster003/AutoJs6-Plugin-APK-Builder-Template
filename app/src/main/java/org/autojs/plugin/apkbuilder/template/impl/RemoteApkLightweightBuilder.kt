@@ -55,6 +55,12 @@ internal class RemoteApkLightweightBuilder(
         progress(ApkBuildProgress(ApkBuildProgress.STEP_BUILD, "Copying remote build inputs", null))
         copyRemoteBuildInputs(buildDir, projectConfig)
 
+        val addonWarnings = ArrayList<String>()
+        if (RemoteDexCompilerAddon.isSelected(projectConfig.libs)) {
+            ensureActive()
+            mergeDexCompilerAddon(buildDir, addonWarnings)
+        }
+
         ensureActive()
         progress(ApkBuildProgress(ApkBuildProgress.STEP_BUILD, "Configuring AndroidManifest.xml", projectConfig.packageName))
         configureManifest(buildDir, projectConfig)
@@ -100,7 +106,10 @@ internal class RemoteApkLightweightBuilder(
             updatedProjectConfigJson = updatedProjectConfigJson,
             warnings = arrayListOf(
                 "Remote APK build currently uses a lightweight plugin-side builder.",
-            ).apply { addAll(localeWarnings) },
+            ).apply {
+                addAll(addonWarnings)
+                addAll(localeWarnings)
+            },
             extras = Bundle().apply {
                 putString("builder", "lightweight")
                 putString("workspace", workspace.root.path)
@@ -159,6 +168,26 @@ internal class RemoteApkLightweightBuilder(
                 "Remote APK build cannot find required host native libraries: ${missing.joinToString(", ")}"
             )
         }
+    }
+
+    /**
+     * "Runtime DEX Compilation" (AutoJs6 inrt-slim D3, P2.4): appends the dex-compiler add-on of the Runtime Kit. A kit
+     * without the add-on (older kits, whose template carries R8) leaves the template as it is, with a warning.
+     */
+    private fun mergeDexCompilerAddon(buildDir: File, warnings: MutableList<String>) {
+        val addon = ApkBuilderTemplateMetadata.dexCompilerAddon(appContext)
+        if (addon == null) {
+            warnings += "Runtime DEX Compilation is selected, but this Runtime Kit has no dex-compiler add-on; " +
+                "the template is packaged as it is."
+            return
+        }
+        progress(ApkBuildProgress(ApkBuildProgress.STEP_BUILD, "Adding the runtime DEX compiler", addon.directory))
+        val result = addon.merge(
+            buildDir = buildDir,
+            open = { path -> appContext.assets.open(ApkBuilderTemplateMetadata.addonAssetPath(addon, path)) },
+            ensureActive = ::ensureActive,
+        )
+        Log.d(TAG, "Runtime DEX compiler added: ${result.appendedDexFiles}, resources ${result.resources}.")
     }
 
     private fun resolveRequiredHostNativeLibraries(projectConfig: RemoteProjectConfig): List<String> {
