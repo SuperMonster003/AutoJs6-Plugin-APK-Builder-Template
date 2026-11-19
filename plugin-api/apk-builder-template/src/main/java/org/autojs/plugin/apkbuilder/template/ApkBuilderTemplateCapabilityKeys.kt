@@ -33,4 +33,10 @@ object ApkBuilderTemplateCapabilityKeys {
 
     /** Boolean: the builder honors project.json `locales` (retained languages) and removes the other languages. */
     const val SUPPORTS_PROJECT_LOCALES = "supportsProjectLocales"
+
+    /**
+     * Boolean: the builder honors project.json `accessibilityService` / `notificationListenerService`
+     * (`false` leaves the service undeclared in the packaged app).
+     */
+    const val SUPPORTS_PROJECT_SERVICE_DECLARATIONS = "supportsProjectServiceDeclarations"
 }

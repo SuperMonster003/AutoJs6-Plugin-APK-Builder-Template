@@ -6,9 +6,10 @@
 
 # v1.3.0
 
-###### 2026/11/18
+###### 2026/11/19
 
 * `Función` Las aplicaciones empaquetadas pueden conservar solo algunos idiomas: la opción de idiomas conservados de la página de compilación (campo locales de la configuración del proyecto) elimina los textos de interfaz y los archivos de los demás idiomas, la lista de idiomas de la aplicación del sistema muestra solo los conservados y el APK ocupa menos; los recursos predeterminados y el inglés se conservan siempre, y sin configuración se conservan todos los idiomas
+* `Función` Las aplicaciones empaquetadas pueden omitir el servicio de accesibilidad o el servicio de escucha de notificaciones: las opciones correspondientes de la página de compilación (campos accessibilityService / notificationListenerService de la configuración del proyecto) eliminan esas declaraciones, y la aplicación deja de aparecer en la lista de servicios de accesibilidad o de acceso a notificaciones del sistema; sin configuración ambos se declaran
 
 # v1.2.27
 

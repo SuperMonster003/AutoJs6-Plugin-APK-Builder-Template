@@ -16,7 +16,17 @@ import java.util.Set;
 class RemoteApkManifestEditor {
 
     private static final String NS_ANDROID = "http://schemas.android.com/apk/res/android";
+
+    // Optional service declarations (project.json accessibilityService / notificationListenerService, D7).
+    // A service is matched by its class name or, in case a template renames the class, by its intent-filter action.
+    static final String ACCESSIBILITY_SERVICE_CLASS = "org.autojs.autojs.core.accessibility.AccessibilityServiceUsher";
+    static final String ACCESSIBILITY_SERVICE_ACTION = "android.accessibilityservice.AccessibilityService";
+    static final String NOTIFICATION_LISTENER_SERVICE_CLASS = "org.autojs.autojs.core.notification.NotificationListenerService";
+    static final String NOTIFICATION_LISTENER_SERVICE_ACTION = "android.service.notification.NotificationListenerService";
+
     private final InputStream mManifestInputStream;
+    private boolean mAccessibilityServiceDeclared = true;
+    private boolean mNotificationListenerServiceDeclared = true;
     private int mVersionCode = -1;
     private int mSplashThemeId;
     private int mNoSplashThemeId;
@@ -61,6 +71,16 @@ class RemoteApkManifestEditor {
             mPermissions.add("android.permission.FOREGROUND_SERVICE_CAMERA");
         if (mPermissions != null && mPermissions.stream().anyMatch(p -> p.startsWith("android.permission.FOREGROUND_SERVICE_")))
             mPermissions.add("android.permission.FOREGROUND_SERVICE");
+        return this;
+    }
+
+    /**
+     * False removes the whole service node (with its intent-filter and meta-data children). The xml resource the
+     * accessibility meta-data points to stays; nothing else in the template exists only for these services.
+     */
+    RemoteApkManifestEditor setServiceDeclarations(boolean accessibilityService, boolean notificationListenerService) {
+        mAccessibilityServiceDeclared = accessibilityService;
+        mNotificationListenerServiceDeclared = notificationListenerService;
         return this;
     }
 
@@ -150,14 +170,62 @@ class RemoteApkManifestEditor {
         return mPermissions == null || mPermissions.contains(permissionName);
     }
 
+    private boolean shouldRemoveService(MutableAxmlWriter.MutableNodeImpl service) {
+        if (!mAccessibilityServiceDeclared
+                && service.declares(ACCESSIBILITY_SERVICE_CLASS, ACCESSIBILITY_SERVICE_ACTION)) {
+            return true;
+        }
+        return !mNotificationListenerServiceDeclared
+                && service.declares(NOTIFICATION_LISTENER_SERVICE_CLASS, NOTIFICATION_LISTENER_SERVICE_ACTION);
+    }
+
     private class MutableAxmlWriter extends AxmlWriter {
         private class MutableNodeImpl extends AxmlWriter.NodeImpl {
+            private String mAndroidName;
+
             MutableNodeImpl(String ns, String name) {
                 super(ns, name);
             }
 
+            /** True when this node is named {@code className} or has an intent-filter with {@code action}. */
+            boolean declares(String className, String action) {
+                if (className.equals(mAndroidName)) {
+                    return true;
+                }
+                for (NodeImpl child : children) {
+                    if (!(child instanceof MutableNodeImpl)) continue;
+                    MutableNodeImpl filter = (MutableNodeImpl) child;
+                    if (!"intent-filter".equals(filter.name.data)) continue;
+                    for (NodeImpl grandChild : filter.children) {
+                        if (grandChild instanceof MutableNodeImpl
+                                && "action".equals(((MutableNodeImpl) grandChild).name.data)
+                                && action.equals(((MutableNodeImpl) grandChild).mAndroidName)
+                        ) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+
+            @Override
+            public void end() {
+                // Children are complete only here; ignore is read when the tree is written.
+                if (!this.ignore && "service".equals(this.name.data) && shouldRemoveService(this)) {
+                    this.ignore = true;
+                }
+                super.end();
+            }
+
             @Override
             protected void onAttr(AxmlWriter.Attr attr) {
+                if (attr.ns != null
+                        && NS_ANDROID.equals(attr.ns.data)
+                        && "name".equals(attr.name.data)
+                        && attr.value instanceof StringItem
+                ) {
+                    mAndroidName = ((StringItem) attr.value).data;
+                }
                 if (attr.ns != null
                         && NS_ANDROID.equals(attr.ns.data)
                         && "name".equals(attr.name.data)

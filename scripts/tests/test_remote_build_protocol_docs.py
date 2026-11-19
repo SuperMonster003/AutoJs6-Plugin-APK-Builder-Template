@@ -19,7 +19,7 @@ class RemoteBuildProtocolDocsTest(unittest.TestCase):
     def test_current_protocol_document_covers_authoritative_surface(self) -> None:
         result = verify_repo(REPO_ROOT)
         self.assertEqual("PASS", result["status"], result["missing"])
-        self.assertEqual(102, result["totalRequiredTokens"])
+        self.assertEqual(103, result["totalRequiredTokens"])
         self.assertEqual(
             {
                 "aidlMethods": 11,
@@ -29,7 +29,7 @@ class RemoteBuildProtocolDocsTest(unittest.TestCase):
                 "requestExtraKeys": 11,
                 "keyStoreRequestFields": 17,
                 "keyStoreResultFields": 2,
-                "buildCapabilityKeys": 10,
+                "buildCapabilityKeys": 11,
                 "resultStatuses": 4,
                 "progressSteps": 6,
                 "protocolConstants": 4,

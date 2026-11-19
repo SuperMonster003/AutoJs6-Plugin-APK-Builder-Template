@@ -239,9 +239,10 @@ ROADMAP.md tracks the formal plugin-managed build path, release candidates, per-
 
 # v1.3.0
 
-###### 2026/11/18
+###### 2026/11/19
 
 * `Feature` Packaged apps can keep only selected languages: the retained languages option on the build page (project config field locales) removes the interface text and language files of all other languages, the system app language list shows only the retained languages, and the APK gets smaller; default resources and English are always kept, and all languages are kept when nothing is set
+* `Feature` Packaged apps can leave out the accessibility service or the notification listener service: the matching options on the build page (project config fields accessibilityService / notificationListenerService) remove the service declarations, so the packaged app no longer appears in the system accessibility service list or notification access list; both are declared when nothing is set
 
 # v1.2.27
 

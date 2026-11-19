@@ -215,6 +215,10 @@ internal class RemoteApkLightweightBuilder(
             .setVersionName(projectConfig.versionName)
             .setVersionCode(projectConfig.versionCode)
             .setPermissions(projectConfig.permissions)
+            .setServiceDeclarations(
+                projectConfig.accessibilityService,
+                projectConfig.notificationListenerService,
+            )
 
         if (!projectConfig.splashVisible) {
             resolveSplashThemeReplacement(buildDir)?.let { (splashThemeId, noSplashThemeId) ->

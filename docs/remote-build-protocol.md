@@ -32,6 +32,7 @@ Node.js 的运行时所有权与 APK 打包边界由 `docs/remote-build-node-pac
 | `remoteBuildApiVersion` | Int | 旧实验代码编译上限，即 `REMOTE_BUILD_VERSION` |
 | `remoteBuildStatus` | String | 旧键，固定为 `enabled` |
 | `supportsProjectLocales` | Boolean | 构建器按 `projectConfigJson.locales` 裁掉未保留的语言 (见 3.3.1); 缺失或 `false` 时宿主不显示 "保留语言" 选项, 旧插件忽略该字段并保留全部语言 |
+| `supportsProjectServiceDeclarations` | Boolean | 构建器按 `projectConfigJson.accessibilityService` / `notificationListenerService` 删除对应的服务声明 (见 3.3.2); 缺失或 `false` 时宿主不显示这两个选项, 旧插件忽略这两个字段, 两个服务照常声明 |
 
 宿主的协商顺序:
 
@@ -151,6 +152,8 @@ TypeScript 暂存密文头却未列入路径清单时, 必须在普通脚本加�
 | `signatureScheme` | 可选 | 默认 `V1 + V2`; 字符串中出现的 `V1` / `V2` / `V3` / `V4` 决定签名方案 |
 | `launchConfig.splashVisible` | 可选 | 默认 `true` |
 | `locales` | 可选 | 保留语言; 缺省, `null` 或空数组 = 全部保留 (模板资源原样带过); 规则见 3.3.1 |
+| `accessibilityService` | 可选 | 默认 `true`; `false` 时打包应用不声明无障碍服务; 只接受 JSON 布尔, 见 3.3.2 |
+| `notificationListenerService` | 可选 | 默认 `true`; `false` 时打包应用不声明通知监听服务; 只接受 JSON 布尔, 见 3.3.2 |
 | `build.id/number/time` | 可选输入 | 插件生成新的 id / number / time, 经 `updatedProjectConfigJson` 返回 |
 
 Node.js 不属于当前 APK 打包协议的成功路径。宿主在创建缓存/归档或打开 Binder 会话之前检查 `libs` 中的旧 Node 标签,
@@ -184,6 +187,25 @@ Node.js 不属于当前 APK 打包协议的成功路径。宿主在创建缓存/
   只保留仍有资源的语言 (`en` 始终保留), 系统 "应用语言" 列表因此只列保留的语言. 字符串池随之整理.
 - 顺序: 在换图标之后, 包名重写 (`zhao.arsceditor` `CloneArsc`) 之前, 用 ARSCLib 完成.
 - `updatedProjectConfigJson` 原样带回 `locales`, 不写入补上的 `en`.
+
+### 3.3.2 服务声明 (`accessibilityService`, `notificationListenerService`)
+
+字段与能力标志在 2026-11-19 定稿 (宿主 inrt-slim D7, P1.5 / P1.6). 宿主只在插件声明
+`supportsProjectServiceDeclarations=true` 时显示这两个选项, 并且只在取消勾选时写 `false`; 默认 (勾选) 不写字段, 旧项目文件不变.
+
+| 字段 | `false` 时删除的节点 |
+|---|---|
+| `accessibilityService` | `android:name` 为 `org.autojs.autojs.core.accessibility.AccessibilityServiceUsher`, 或 intent-filter 含 action `android.accessibilityservice.AccessibilityService` 的 `<service>` |
+| `notificationListenerService` | `android:name` 为 `org.autojs.autojs.core.notification.NotificationListenerService`, 或 intent-filter 含 action `android.service.notification.NotificationListenerService` 的 `<service>` |
+
+- 取值: 只接受 JSON 布尔. 缺省或 `null` 等同 `true` (声明服务); 字符串 `"false"`, 数字等其他类型使构建失败
+  (`Project accessibilityService must be a boolean.`), 与 `launchConfig.splashVisible` 相同.
+- 删除的是整个 `<service>` 节点, 连同其 intent-filter 与 `android.accessibilityservice` meta-data 子节点. 模板里没有只为这两个
+  服务存在的 `uses-permission` (它们的 `android:permission` 是系统绑定方需要持有的权限, 不是应用声明的权限), 所以不删其他节点;
+  meta-data 引用的 `xml/accessibility_service_config` 资源保留, 不影响安装. 旧的固定删除名单 (脚本打开方式与磁贴) 照旧生效.
+- 删除后, 打包应用不出现在系统的无障碍服务列表与通知使用权列表里; 运行时由宿主按自身包里是否声明了该组件判断, 调用相关 API
+  时报出明确错误 (宿主 P1.5).
+- `updatedProjectConfigJson` 原样带回这两个字段.
 
 ### 3.4 归档布局与路径安全
 
@@ -397,8 +419,8 @@ python scripts/verify_remote_build_protocol_docs.py
 ```
 
 当前门禁从 AIDL/Kotlin 真源提取 11 个构建/密钥库方法、20 个 build request 字段、10 个 build result 字段、7 个 progress
-字段、11 个 extras 键、17 个 keystore request 字段、2 个 keystore result 字段、10 个正式/兼容 capability 键、4 个
-build status、6 个 step 与 4 个协议常量，共 102 个符号，并要求本文逐项出现。新增公开
+字段、11 个 extras 键、17 个 keystore request 字段、2 个 keystore result 字段、11 个正式/兼容 capability 键、4 个
+build status、6 个 step 与 4 个协议常量，共 103 个符号，并要求本文逐项出现。新增公开
 字段却未更新本文时 CI 失败。该检查只保证覆盖，不判断文字语义是否正确；G7 仍要求人工逐项复核。
 
 本仓库的会话端到端测试:

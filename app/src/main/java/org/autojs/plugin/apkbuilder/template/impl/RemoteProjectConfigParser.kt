@@ -20,6 +20,10 @@ internal data class RemoteProjectConfig(
     val splashVisible: Boolean,
     /** Retained languages; null keeps every language (field missing, null or empty). */
     val locales: List<RemoteLocaleTag>? = null,
+    /** False removes the accessibility service declaration (`accessibilityService`; missing or null = true). */
+    val accessibilityService: Boolean = true,
+    /** False removes the notification listener service declaration (`notificationListenerService`; missing or null = true). */
+    val notificationListenerService: Boolean = true,
 )
 
 /** Parses project JSON without allowing coercion or unbounded values into binary editors. */
@@ -46,6 +50,8 @@ internal object RemoteProjectConfigParser {
     private const val KEY_LIBS = "libs"
     private const val KEY_PERMISSIONS = "permissions"
     internal const val KEY_LOCALES = "locales"
+    internal const val KEY_ACCESSIBILITY_SERVICE = "accessibilityService"
+    internal const val KEY_NOTIFICATION_LISTENER_SERVICE = "notificationListenerService"
     private const val KEY_SIGNATURE_SCHEME = "signatureScheme"
     private const val KEY_LAUNCH_CONFIG = "launchConfig"
     private const val KEY_SPLASH_VISIBLE = "splashVisible"
@@ -152,6 +158,8 @@ internal object RemoteProjectConfigParser {
             val signatureScheme = parseSignatureScheme(json)
             val splashVisible = parseSplashVisibility(json)
             val locales = parseLocales(json)
+            val accessibilityService = parseServiceDeclaration(json, KEY_ACCESSIBILITY_SERVICE)
+            val notificationListenerService = parseServiceDeclaration(json, KEY_NOTIFICATION_LISTENER_SERVICE)
             validateBuildObject(json)
 
             return RemoteProjectConfig(
@@ -167,6 +175,8 @@ internal object RemoteProjectConfigParser {
                 signatureScheme = signatureScheme,
                 splashVisible = splashVisible,
                 locales = locales,
+                accessibilityService = accessibilityService,
+                notificationListenerService = notificationListenerService,
             )
         } catch (error: IOException) {
             throw error
@@ -274,6 +284,23 @@ internal object RemoteProjectConfigParser {
     internal fun normalizeLocales(values: List<String>?): List<RemoteLocaleTag>? {
         if (values.isNullOrEmpty()) return null
         return values.map(RemoteApkLocaleSelection::parseRequestedTag).distinct()
+    }
+
+    private fun parseServiceDeclaration(json: JSONObject, key: String): Boolean {
+        val present = json.has(key) && !json.isNull(key)
+        return serviceDeclarationValue(key, if (present) json.opt(key) else null)
+    }
+
+    /**
+     * A service declaration option: missing or JSON null (passed as null) keeps the declaration, so old projects are
+     * unchanged (D7); otherwise only a JSON boolean is accepted, like `launchConfig.splashVisible`.
+     */
+    internal fun serviceDeclarationValue(key: String, value: Any?): Boolean {
+        if (value == null) return true
+        if (value !is Boolean) {
+            throw IOException("Project $key must be a boolean.")
+        }
+        return value
     }
 
     private fun parseSplashVisibility(json: JSONObject): Boolean {
