@@ -177,6 +177,7 @@ internal class RemoteApkLightweightBuilder(
     private fun mergeDexCompilerAddon(buildDir: File, warnings: MutableList<String>) {
         val addon = ApkBuilderTemplateMetadata.dexCompilerAddon(appContext)
         if (addon == null) {
+            // AutoJs6 (RemoteBuildResultNotices) recognizes the start of this warning and shows its own translation: keep it unchanged.
             warnings += "Runtime DEX Compilation is selected, but this Runtime Kit has no dex-compiler add-on; " +
                 "the template is packaged as it is."
             return
@@ -504,6 +505,7 @@ internal class RemoteApkLightweightBuilder(
     ) {
         val result = RemoteApkLocaleTrimmer.trim(buildDir, locales, ::ensureActive)
         if (result.unknownTags.isNotEmpty()) {
+            // AutoJs6 (RemoteBuildResultNotices) recognizes the start of this warning and shows its own translation: keep it unchanged.
             warnings += "Project locales not provided by the template were ignored: ${result.unknownTags.joinToString(", ")}"
         }
         Log.d(
