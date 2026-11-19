@@ -183,7 +183,8 @@ Node.js 不属于当前 APK 打包协议的成功路径。宿主在创建缓存/
   (中文未写文字时按地区推断: TW / HK / MO 为 `Hant`, 其余为 `Hans`), 且 C 没有地区或地区与 T 相同. 也就是 "应用语言为 T
   时 Android 会用到的配置". 例: `zh-Hans` / `zh` / `zh-CN` 只保留 `values-zh`; `zh-Hant-HK` 只保留 `values-zh-rHK`;
   `zh-Hant` (无地区) 不保留任何中文配置; `fr-CA` 保留 `values-fr`.
-- 未知标签 (语法正确, 但模板里没有能服务它的配置, `en` 除外): 忽略, 在 `ApkBuildResult.warnings` 里列出.
+- 未知标签 (语法正确, 但模板里没有能服务它的配置, `en` 除外): 忽略, 成功结果的 `extras` 键 `ignoredLocales` 按项目配置的顺序
+  列出 (见第 5 节 "结果 extras 键"), `ApkBuildResult.warnings` 里也照旧列出英文句子.
 - 同步处理: 被删配置独占引用的 `res/` 文件一并删除 (模板路径已缩短, 按 arsc 引用反查, 不按目录名); `xml/locales_config`
   只保留仍有资源的语言 (`en` 始终保留), 系统 "应用语言" 列表因此只列保留的语言. 字符串池随之整理.
 - 顺序: 在换图标之后, 包名重写 (`zhao.arsceditor` `CloneArsc`) 之前, 用 ARSCLib 完成.
@@ -232,7 +233,8 @@ class jar 转成 dex (`runtime.loadJar` 等加载运行时才出现的 class jar
   每个文件边复制边核对 `sizeBytes` 与 `sha256`, 不一致时构建失败. 资源路径不得是清单, `resources.arsc`, dex, `lib/`, `res/`,
   `assets/`, `kotlin/` 或 `META-INF/services/` 以外的 `META-INF/` 条目.
 - 选中但 Runtime Kit 没有可用的附加件 (旧 Runtime Kit 的模板自带 R8; 或附加件声明, 文件不完整): 模板原样打包, 在
-  `ApkBuildResult.warnings` 里写明 (`Runtime DEX Compilation is selected, but this Runtime Kit has no dex-compiler add-on; ...`).
+  成功结果的 `extras` 键 `dexCompilerAddonMissing` 为 `true` (见第 5 节 "结果 extras 键"), `ApkBuildResult.warnings` 里也照旧写明
+  (`Runtime DEX Compilation is selected, but this Runtime Kit has no dex-compiler add-on; ...`).
 - 未选中: 附加件不进入打包应用. 打包应用遇到运行时的 class jar 时报出明确错误 (宿主 P2.2); 项目内的 jar / aar 由宿主在打包时
   预编译为 dex (宿主 P2.5), 不需要选中.
 - 附加件由宿主 `:app:generateRuntimeKit` 生成: 对 `libs.r8` 的 jar 单独运行 D8 (`--release --min-api <minSdk>`, 使用应用的核心库
@@ -380,7 +382,17 @@ Parcelable/Bundle、JSON、路径、keystore、图标、Manifest/ARSC 的 72 条
 | `compatibilityLevel` | 必有 | `LEVEL_OK/WARN/BLOCK` |
 | `warnings` | 始终存在 | 可展示但不一定阻止构建 |
 | `errors` | 始终存在 | 阻止原因 |
-| `extras` | 可选 | 当前含 source kind/path, builder 类型和插件沙箱工作区路径; 路径仅供诊断, 宿主不得直接访问 |
+| `extras` | 可选 | 当前含 source kind/path, builder 类型和插件沙箱工作区路径 (路径仅供诊断, 宿主不得直接访问), 以及下表的内容提示键 |
+
+结果 extras 键 (`ApkBuildResultExtraKeys`, 插件 1.3.0 起; 成功结果总是带上这两个键, 没有可提示的内容时为空列表或 `false`):
+
+| 键 | 类型 | 含义 |
+|---|---|---|
+| `ignoredLocales` (`IGNORED_LOCALES`) | String 列表 (`getStringArrayList`) | 项目 `locales` 里模板没有对应配置而被忽略的语言标签 (BCP 47), 按项目配置的顺序; 没有时为空列表 (见 3.3.1) |
+| `dexCompilerAddonMissing` (`DEX_COMPILER_ADDON_MISSING`) | Boolean | 项目 `libs` 选中了 "Runtime DEX Compilation", 但所带 Runtime Kit 没有可用的 dex-compiler 附加件, 模板原样打包; 未选中或附加件已并入时为 `false` (见 3.3.3) |
+
+`warnings` 里对应的英文句子照旧保留, 供日志与其他调用方阅读; 宿主按这两个键显示自己的译文, 不解析 `warnings` 的文字.
+结果没有这两个键 (较早的插件) 时, 宿主不显示这两类提示.
 
 宿主把成功 callback 中的输出仍视为不可信输入. 当前 AutoJs6 的接收顺序是:
 
@@ -456,8 +468,8 @@ python scripts/verify_remote_build_protocol_docs.py
 ```
 
 当前门禁从 AIDL/Kotlin 真源提取 11 个构建/密钥库方法、20 个 build request 字段、10 个 build result 字段、7 个 progress
-字段、11 个 extras 键、17 个 keystore request 字段、2 个 keystore result 字段、12 个正式/兼容 capability 键、4 个
-build status、6 个 step 与 4 个协议常量，共 104 个符号，并要求本文逐项出现。新增公开
+字段、11 个请求 extras 键、2 个结果 extras 键、17 个 keystore request 字段、2 个 keystore result 字段、12 个正式/兼容 capability 键、4 个
+build status、6 个 step 与 4 个协议常量，共 106 个符号，并要求本文逐项出现。新增公开
 字段却未更新本文时 CI 失败。该检查只保证覆盖，不判断文字语义是否正确；G7 仍要求人工逐项复核。
 
 本仓库的会话端到端测试:

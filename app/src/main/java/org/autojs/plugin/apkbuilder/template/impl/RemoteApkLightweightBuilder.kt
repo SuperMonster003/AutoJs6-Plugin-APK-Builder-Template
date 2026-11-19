@@ -55,10 +55,11 @@ internal class RemoteApkLightweightBuilder(
         progress(ApkBuildProgress(ApkBuildProgress.STEP_BUILD, "Copying remote build inputs", null))
         copyRemoteBuildInputs(buildDir, projectConfig)
 
-        val addonWarnings = ArrayList<String>()
-        if (RemoteDexCompilerAddon.isSelected(projectConfig.libs)) {
+        val dexCompilerSelected = RemoteDexCompilerAddon.isSelected(projectConfig.libs)
+        val dexCompilerAddon = if (dexCompilerSelected) ApkBuilderTemplateMetadata.dexCompilerAddon(appContext) else null
+        if (dexCompilerAddon != null) {
             ensureActive()
-            mergeDexCompilerAddon(buildDir, addonWarnings)
+            mergeDexCompilerAddon(buildDir, dexCompilerAddon)
         }
 
         ensureActive()
@@ -78,8 +79,7 @@ internal class RemoteApkLightweightBuilder(
         progress(ApkBuildProgress(ApkBuildProgress.STEP_BUILD, "Replacing app icon", null))
         replaceAppIconIfProvided(buildDir)
 
-        val localeWarnings = ArrayList<String>()
-        projectConfig.locales?.let { locales ->
+        val ignoredLocales = projectConfig.locales?.let { locales ->
             ensureActive()
             progress(
                 ApkBuildProgress(
@@ -88,8 +88,8 @@ internal class RemoteApkLightweightBuilder(
                     locales.joinToString(", "),
                 )
             )
-            trimResourceLocales(buildDir, locales, localeWarnings)
-        }
+            trimResourceLocales(buildDir, locales)
+        }.orEmpty()
 
         ensureActive()
         progress(ApkBuildProgress(ApkBuildProgress.STEP_BUILD, "Rewriting resources.arsc", projectConfig.packageName))
@@ -99,6 +99,11 @@ internal class RemoteApkLightweightBuilder(
 
         ensureActive()
         val outputSha256 = sha256(outputApk)
+        val contentNotices = RemoteBuildContentNotices.of(
+            dexCompilerSelected = dexCompilerSelected,
+            dexCompilerAddonAvailable = dexCompilerAddon != null,
+            ignoredLocales = ignoredLocales,
+        )
         return Output(
             apkFile = outputApk,
             outputFileName = outputApk.name,
@@ -107,13 +112,13 @@ internal class RemoteApkLightweightBuilder(
             warnings = arrayListOf(
                 "Remote APK build currently uses a lightweight plugin-side builder.",
             ).apply {
-                addAll(addonWarnings)
-                addAll(localeWarnings)
+                addAll(contentNotices.warnings)
             },
             extras = Bundle().apply {
                 putString("builder", "lightweight")
                 putString("workspace", workspace.root.path)
                 putString("projectSource", workspace.sourcePath.path)
+                contentNotices.writeTo(this)
             },
         )
     }
@@ -172,16 +177,11 @@ internal class RemoteApkLightweightBuilder(
 
     /**
      * "Runtime DEX Compilation" (AutoJs6 inrt-slim D3, P2.4): appends the dex-compiler add-on of the Runtime Kit. A kit
-     * without the add-on (older kits, whose template carries R8) leaves the template as it is, with a warning.
+     * without the add-on (older kits, whose template carries R8) leaves the template as it is; the result then reports
+     * it in the extras field [org.autojs.plugin.apkbuilder.template.ApkBuildResultExtraKeys.DEX_COMPILER_ADDON_MISSING],
+     * which AutoJs6 reads to show its own translation, and in an English warning ([RemoteBuildContentNotices]).
      */
-    private fun mergeDexCompilerAddon(buildDir: File, warnings: MutableList<String>) {
-        val addon = ApkBuilderTemplateMetadata.dexCompilerAddon(appContext)
-        if (addon == null) {
-            // AutoJs6 (RemoteBuildResultNotices) recognizes the start of this warning and shows its own translation: keep it unchanged.
-            warnings += "Runtime DEX Compilation is selected, but this Runtime Kit has no dex-compiler add-on; " +
-                "the template is packaged as it is."
-            return
-        }
+    private fun mergeDexCompilerAddon(buildDir: File, addon: RemoteDexCompilerAddon) {
         progress(ApkBuildProgress(ApkBuildProgress.STEP_BUILD, "Adding the runtime DEX compiler", addon.directory))
         val result = addon.merge(
             buildDir = buildDir,
@@ -497,23 +497,24 @@ internal class RemoteApkLightweightBuilder(
         }
     }
 
-    /** Runs before the package name rewrite so ARSCLib still sees the template package. */
+    /**
+     * Runs before the package name rewrite so ARSCLib still sees the template package. Returns the project locales
+     * that the template does not provide; the result reports them in the extras field
+     * [org.autojs.plugin.apkbuilder.template.ApkBuildResultExtraKeys.IGNORED_LOCALES], which AutoJs6 reads to show its
+     * own translation, and in an English warning ([RemoteBuildContentNotices]).
+     */
     private fun trimResourceLocales(
         buildDir: File,
         locales: List<RemoteLocaleTag>,
-        warnings: MutableList<String>,
-    ) {
+    ): List<String> {
         val result = RemoteApkLocaleTrimmer.trim(buildDir, locales, ::ensureActive)
-        if (result.unknownTags.isNotEmpty()) {
-            // AutoJs6 (RemoteBuildResultNotices) recognizes the start of this warning and shows its own translation: keep it unchanged.
-            warnings += "Project locales not provided by the template were ignored: ${result.unknownTags.joinToString(", ")}"
-        }
         Log.d(
             TAG,
             "Retained languages ${result.retainedLocales}, removed ${result.removedLocales}; " +
                 "resources.arsc ${result.arscBytesBefore} -> ${result.arscBytesAfter} bytes; " +
                 "${result.deletedFiles.size} language files deleted.",
         )
+        return result.unknownTags
     }
 
     private fun rewriteResourcesArsc(buildDir: File, packageName: String) {

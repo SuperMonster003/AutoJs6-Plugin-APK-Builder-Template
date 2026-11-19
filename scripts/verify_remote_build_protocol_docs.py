@@ -47,6 +47,10 @@ REQUEST_EXTRA_KEY_NAMES = (
     "TYPESCRIPT_STAGING_ENCRYPTION_KEY",
     "TYPESCRIPT_STAGING_ENCRYPTED_PATHS",
 )
+RESULT_EXTRA_KEY_NAMES = (
+    "IGNORED_LOCALES",
+    "DEX_COMPILER_ADDON_MISSING",
+)
 
 
 def _read(path: Path) -> str:
@@ -140,6 +144,10 @@ def collect_required_tokens(repo_root: Path) -> dict[str, list[str]]:
         "requestExtraKeys": _string_constants(
             java_root / "ApkBuildRequestExtraKeys.kt",
             REQUEST_EXTRA_KEY_NAMES,
+        ),
+        "resultExtraKeys": _string_constants(
+            java_root / "ApkBuildResultExtraKeys.kt",
+            RESULT_EXTRA_KEY_NAMES,
         ),
         "keyStoreRequestFields": _parcelable_fields(
             java_root / "ApkKeyStoreRequest.kt",
