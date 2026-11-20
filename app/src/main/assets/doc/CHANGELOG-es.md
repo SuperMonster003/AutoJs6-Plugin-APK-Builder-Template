@@ -6,11 +6,13 @@
 
 # v1.3.0
 
-###### 2026/11/19
+###### 2026/11/20
 
 * `Función` Las aplicaciones empaquetadas pueden conservar solo algunos idiomas: la opción de idiomas conservados de la página de compilación (campo locales de la configuración del proyecto) elimina los textos de interfaz y los archivos de los demás idiomas, la lista de idiomas de la aplicación del sistema muestra solo los conservados y el APK ocupa menos; los recursos predeterminados y el inglés se conservan siempre, y sin configuración se conservan todos los idiomas
 * `Función` Las aplicaciones empaquetadas pueden omitir el servicio de accesibilidad o el servicio de escucha de notificaciones: las opciones correspondientes de la página de compilación (campos accessibilityService / notificationListenerService de la configuración del proyecto) eliminan esas declaraciones, y la aplicación deja de aparecer en la lista de servicios de accesibilidad o de acceso a notificaciones del sistema; sin configuración ambos se declaran
 * `Función` Las aplicaciones empaquetadas pueden incluir la compilación DEX en tiempo de ejecución: al marcar la opción Compilación DEX en tiempo de ejecución de la página de compilación (Runtime DEX Compilation en el campo libs de la configuración del proyecto) se añade el compilador R8 (D8) incluido en el Runtime Kit, y la aplicación puede convertir a dex y cargar en tiempo de ejecución jar de archivos class (por ejemplo runtime.loadJar); sin ella no lleva compilador y el APK ocupa unos 6 MiB menos (requiere una compilación emparejada con AutoJs6 6.8.1 o posterior)
+* `Corrección` Runtime Kit (AutoJs6 6.8.1 / 6642): Las aplicaciones empaquetadas con "El inicio requiere acceso al almacenamiento compartido" activado (requiresSharedStorage en launchConfig de project.json) se cerraban en cuanto aparecía el diálogo de acceso al almacenamiento, si aún no tenían el acceso y mostraban la pantalla de inicio al iniciar; en Android 10 y versiones anteriores, el diálogo ya no menciona "El acceso a todos los archivos", que esas versiones no tienen; las aplicaciones ya empaquetadas deben empaquetarse de nuevo con esta versión
+* `Mejora` Runtime Kit (AutoJs6 6.8.1 / 6642): Las aplicaciones empaquetadas ya no incluyen el código, los recursos ni los textos de interfaz que solo usa AutoJs6 (inicio, configuración, editor, centro de plugins, etc.), por lo que el APK ocupa unos 5 MiB menos, y los textos de cada idioma de la interfaz ocupan también aproximadamente la mitad que antes
 * `Mejora` Al compilar con éxito, los idiomas conservados que se ignoraron (idiomas que la plantilla no ofrece) y la falta del complemento de compilación DEX en tiempo de ejecución se comunican a AutoJs6 por separado, que los indica en el diálogo de compilación correcta en el idioma actual de la interfaz (requiere AutoJs6 6.8.1 o posterior)
 
 # v1.2.27

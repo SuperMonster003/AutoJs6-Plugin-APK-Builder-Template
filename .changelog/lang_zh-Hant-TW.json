@@ -6,13 +6,17 @@
   "changelog_label_dependency": "相依性",
   "$data": {
     "v1.3.0": {
-      "released_date": "2026/11/19",
+      "released_date": "2026/11/20",
       "feature": [
         "打包應用程式可只保留部分語言: 依打包頁的保留語言選項 (專案設定 locales 欄位) 移除其餘語言的介面文字與語言檔案, 系統的應用程式語言清單只列出保留的語言, 安裝檔隨之縮小; 預設資源與英文一律保留, 未設定時保留全部語言",
         "打包應用程式可不宣告無障礙服務或通知監聽服務: 依打包頁的對應選項 (專案設定 accessibilityService / notificationListenerService 欄位) 移除服務宣告, 打包應用程式不再出現在系統的無障礙服務清單或通知存取權清單中; 未設定時照常宣告",
         "打包應用程式可選擇附帶執行時 DEX 編譯: 勾選打包頁的執行時 DEX 編譯選項 (專案設定 libs 中的 Runtime DEX Compilation) 時, 併入 Runtime Kit 附帶的 R8 (D8) 編譯器, 打包應用程式可在執行時把含 class 檔案的 jar 轉換為 dex 後載入 (例如 runtime.loadJar); 未勾選時不帶編譯器, 安裝檔約小 6 MiB (需要與 AutoJs6 6.8.1 或更高版本配套的建置)"
       ],
+      "fix": [
+        "Runtime Kit (AutoJs6 6.8.1 / 6642): 打包應用程式開啟 \"啟動需要共用儲存空間存取\" (project.json 中 launchConfig 的 requiresSharedStorage) 且尚未取得儲存權限時, 如果啟動時顯示啟動頁, 應用程式一跳出儲存授權對話方塊就閃退的問題; 在 Android 10 以下版本, 該對話方塊不再提到這些系統沒有的 \"所有檔案存取權\"; 已打包的應用程式需用本版本重新打包"
+      ],
       "improvement": [
+        "Runtime Kit (AutoJs6 6.8.1 / 6642): 打包應用程式不再包含只供 AutoJs6 使用的介面程式碼, 資源與文字 (首頁, 設定, 編輯器, 外掛中心等), 安裝檔約小 5 MiB, 每種介面語言的文字也約為先前的一半",
         "打包成功時把被忽略的保留語言 (模板沒有的語言) 與缺少執行時 DEX 編譯附加元件這兩種情況單獨告訴 AutoJs6, 由 AutoJs6 在打包成功的對話方塊裡用目前介面語言提示 (需要 AutoJs6 6.8.1 或更高版本)"
       ]
     },

@@ -6,11 +6,13 @@
 
 # v1.3.0
 
-###### 2026/11/19
+###### 2026/11/20
 
 * `Feature` Packaged apps can keep only selected languages: the retained languages option on the build page (project config field locales) removes the interface text and language files of all other languages, the system app language list shows only the retained languages, and the APK gets smaller; default resources and English are always kept, and all languages are kept when nothing is set
 * `Feature` Packaged apps can leave out the accessibility service or the notification listener service: the matching options on the build page (project config fields accessibilityService / notificationListenerService) remove the service declarations, so the packaged app no longer appears in the system accessibility service list or notification access list; both are declared when nothing is set
 * `Feature` Packaged apps can include runtime DEX compilation: when the Runtime DEX compilation option on the build page is selected (Runtime DEX Compilation in the project config field libs), the R8 (D8) compiler shipped with the Runtime Kit is added, so the packaged app can convert jars of class files to dex and load them at run time (for example runtime.loadJar); without it the app carries no compiler and the APK is about 6 MiB smaller (requires a build paired with AutoJs6 6.8.1 or later)
+* `Fix` Runtime Kit (AutoJs6 6.8.1 / 6642): Packaged apps with "Startup requires shared storage access" turned on (requiresSharedStorage in launchConfig of project.json) crashing as soon as the storage access dialog appeared, when access had not been granted yet and the splash screen was shown on launch; on Android 10 and below, the dialog no longer mentions "All files access", which those versions do not have; apps already packaged need to be packaged again with this version
+* `Improvement` Runtime Kit (AutoJs6 6.8.1 / 6642): Packaged apps no longer contain the UI code, resources and text used only by AutoJs6 (home page, settings, editor, Plugin Center and so on), so the APK is about 5 MiB smaller, with the text of each interface language also about half its former size
 * `Improvement` On a successful build, the ignored retained languages (languages the template does not provide) and a missing runtime DEX compilation add-on are now reported to AutoJs6 separately, so AutoJs6 can mention them in the build success dialog in the current interface language (requires AutoJs6 6.8.1 or later)
 
 # v1.2.27
