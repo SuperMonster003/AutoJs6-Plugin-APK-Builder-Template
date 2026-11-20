@@ -109,7 +109,9 @@ class RemoteApkLocaleTrimmerTest {
         assertTrue(result.arscBytesAfter < result.arscBytesBefore)
         println("template resources.arsc: all=${result.arscBytesBefore} {default,zh,en}=${result.arscBytesAfter}")
         println("template language files deleted: ${result.deletedFiles.size}")
-        assertTrue(result.deletedFiles.isNotEmpty())
+        // Templates before the host's inrt-slim P4.4 (6.8.1) had one language-only resource file per language; P4.4
+        // moved them to the host flavor, so the list may be empty (file deletion is covered by the synthetic template
+        // above). zh-CN: 宿主 P4.4 之后模板没有只属于某种语言的资源文件, 列表可以为空.
         result.deletedFiles.forEach { assertFalse(File(buildDir, it).exists()) }
 
         listOf("default+zh" to setOf("zh"), "default" to emptySet()).forEach { (label, keep) ->
