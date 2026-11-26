@@ -30,6 +30,8 @@ internal class RemoteApkLightweightBuilder(
     private val projectConfig: RemoteProjectConfig,
     private val cancelSignal: AtomicBoolean,
     private val progress: (ApkBuildProgress) -> Unit,
+    /** The file the current step writes, for the size in heartbeats ([RemoteBuildHeartbeat.measure]); null clears it. */
+    private val writingFile: (File?) -> Unit = {},
 ) {
 
     private val appContext = context.applicationContext
@@ -537,27 +539,16 @@ internal class RemoteApkLightweightBuilder(
     }
 
     private fun repackageAndSign(buildDir: File, outputApk: File, projectConfig: RemoteProjectConfig) {
-        val unsignedApk = File(workspace.root, "${outputApk.name}.unsigned.apk")
-        if (unsignedApk.exists()) {
-            unsignedApk.delete()
+        RemoteApkSigningStep(
+            cancelSignal = cancelSignal,
+            report = { title, detail -> progress(ApkBuildProgress(ApkBuildProgress.STEP_SIGN, title, detail)) },
+            writingFile = writingFile,
+        ).run(buildDir, outputApk, projectConfig.signatureScheme) { unsignedApk, signedApk ->
+            signApk(unsignedApk, signedApk, projectConfig)
         }
-        if (outputApk.exists()) {
-            outputApk.delete()
-        }
-        progress(ApkBuildProgress(ApkBuildProgress.STEP_SIGN, "Creating unsigned APK", unsignedApk.path))
-        packageUnsignedApk(buildDir, unsignedApk)
-        progress(ApkBuildProgress(ApkBuildProgress.STEP_SIGN, "Unsigned APK created", unsignedApk.path))
-        progress(ApkBuildProgress(ApkBuildProgress.STEP_SIGN, "Processing", "Re-signing APK"))
-        signApk(unsignedApk, outputApk, projectConfig)
-        progress(ApkBuildProgress(ApkBuildProgress.STEP_SIGN, "Sign completed", outputApk.path))
-        unsignedApk.delete()
     }
 
-    private fun packageUnsignedApk(buildDir: File, unsignedApk: File) {
-        RemoteUnsignedApkWriter.write(buildDir, unsignedApk, ::ensureActive)
-    }
-
-    private fun signApk(unsignedApk: File, outputApk: File, projectConfig: RemoteProjectConfig) {
+    private fun signApk(unsignedApk: File, outputApk: File, projectConfig: RemoteProjectConfig): Boolean {
         progress(ApkBuildProgress(ApkBuildProgress.STEP_SIGN, "Preparing keystore", null))
         val signing = resolveSigningConfig()
         progress(ApkBuildProgress(ApkBuildProgress.STEP_SIGN, "Using keystore", signing.keyStoreFile.path))
@@ -568,9 +559,11 @@ internal class RemoteApkLightweightBuilder(
             v3SigningEnabled = "V3" in projectConfig.signatureScheme
             v4SigningEnabled = "V4" in projectConfig.signatureScheme
         }
-        if (!signer.signRelease(signing.keyStoreFile, signing.password, signing.alias, signing.aliasPassword)) {
-            throw IOException("Failed to sign remote APK with scheme: ${projectConfig.signatureScheme}")
-        }
+        // The keystore steps are short; the heartbeat repeats this step while apksig signs (feedback-680 P25.2).
+        progress(ApkBuildProgress(ApkBuildProgress.STEP_SIGN, "Processing", "Re-signing APK"))
+        writingFile(outputApk)
+        RemoteBuildDebugHooks.delayBeforeSigning()
+        return signer.signRelease(signing.keyStoreFile, signing.password, signing.alias, signing.aliasPassword)
     }
 
     private fun resolveSigningConfig(): SigningConfig {

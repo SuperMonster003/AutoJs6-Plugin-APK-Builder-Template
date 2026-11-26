@@ -359,6 +359,22 @@ Parcelable/Bundle、JSON、路径、keystore、图标、Manifest/ARSC 的 72 条
 
 当前实现主要使用 `title/detail`; `current`, `total`, `percent` 未提供时均为 `-1`. 宿主必须支持不确定进度 UI.
 
+心跳 (插件 1.3.0 起): 一个步骤持续较久时 (例如在较慢或受限的设备上写出并签名较大的 APK), 插件在 5 秒内没有发出新进度时把最近一条进度再发一次,
+并在 `extras` 里加上下表的键; `step`, `title`, `detail` 不变, 不认识这些键的宿主照常把它当作同一进度并计为活动. 心跳从 `onStarted`
+起覆盖整个会话, 在终态回调之前停止, 之后不再发出.
+
+进度 extras 键 (`ApkBuildProgressExtraKeys`):
+
+| 键 | 类型 | 含义 |
+|---|---|---|
+| `heartbeat` (`HEARTBEAT`) | Boolean | 这条进度是当前步骤的心跳, 没有开始新步骤 |
+| `elapsedMillis` (`ELAPSED_MILLIS`) | Long | 当前步骤 (`step`) 在插件中开始以来的毫秒数 |
+| `heartbeatIntervalMillis` (`HEARTBEAT_INTERVAL_MILLIS`) | Long | 插件使用的心跳间隔 (毫秒) |
+| `bytesWritten` (`BYTES_WRITTEN`) | Long | 本步骤产出的文件已写入的字节数; 步骤不写单个文件时不带 |
+
+AutoJs6 6.8.1 起把心跳当作进度: 对话框在步骤说明后显示已用时间与已写入的大小, 90 秒无进度提示与 12 分钟无进度超时都从最近一次心跳
+起计时; 心跳停止后照常提示并超时.
+
 ## 5. `ApkBuildResult` 与终态
 
 | status | 回调 | compatibilityLevel | `warnings` / `errors` 约定 |
@@ -436,6 +452,7 @@ APK 只含公开摘要资产, 不含默认私钥库。44/44 JVM 回归、Release
 | 归档长度 / SHA / 路径 / 格式错误 | `FAILED` | error |
 | 项目配置, Manifest / ARSC 或签名失败 | `FAILED` | error |
 | `cancel()` / `close()` 或线程中断 | `CANCELLED` | 通常无 error |
+| 签名期间 `cancel()` / `close()` (插件 1.3.0 起) | `CANCELLED` | 中断构建线程, 删除未完成的输出; 中断引起的 `ClosedByInterruptException` 等不写 error, 会话之后可以立即再次构建 |
 
 ## 6. 安全边界
 
@@ -469,8 +486,8 @@ python scripts/verify_remote_build_protocol_docs.py
 ```
 
 当前门禁从 AIDL/Kotlin 真源提取 11 个构建/密钥库方法、20 个 build request 字段、10 个 build result 字段、7 个 progress
-字段、11 个请求 extras 键、2 个结果 extras 键、17 个 keystore request 字段、2 个 keystore result 字段、12 个正式/兼容 capability 键、4 个
-build status、6 个 step 与 4 个协议常量，共 106 个符号，并要求本文逐项出现。新增公开
+字段、11 个请求 extras 键、2 个结果 extras 键、4 个进度 extras 键、17 个 keystore request 字段、2 个 keystore result 字段、12 个正式/兼容 capability 键、4 个
+build status、6 个 step 与 4 个协议常量，共 110 个符号，并要求本文逐项出现。新增公开
 字段却未更新本文时 CI 失败。该检查只保证覆盖，不判断文字语义是否正确；G7 仍要求人工逐项复核。
 
 本仓库的会话端到端测试:

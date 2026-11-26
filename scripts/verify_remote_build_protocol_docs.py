@@ -52,6 +52,13 @@ RESULT_EXTRA_KEY_NAMES = (
     "DEX_COMPILER_ADDON_MISSING",
 )
 
+PROGRESS_EXTRA_KEY_NAMES = (
+    "HEARTBEAT",
+    "ELAPSED_MILLIS",
+    "HEARTBEAT_INTERVAL_MILLIS",
+    "BYTES_WRITTEN",
+)
+
 
 def _read(path: Path) -> str:
     return path.read_text("utf-8")
@@ -148,6 +155,10 @@ def collect_required_tokens(repo_root: Path) -> dict[str, list[str]]:
         "resultExtraKeys": _string_constants(
             java_root / "ApkBuildResultExtraKeys.kt",
             RESULT_EXTRA_KEY_NAMES,
+        ),
+        "progressExtraKeys": _string_constants(
+            java_root / "ApkBuildProgressExtraKeys.kt",
+            PROGRESS_EXTRA_KEY_NAMES,
         ),
         "keyStoreRequestFields": _parcelable_fields(
             java_root / "ApkKeyStoreRequest.kt",

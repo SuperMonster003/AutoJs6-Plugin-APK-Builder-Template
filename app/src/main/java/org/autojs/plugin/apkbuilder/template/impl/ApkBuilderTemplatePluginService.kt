@@ -19,10 +19,17 @@ class ApkBuilderTemplatePluginService : Service() {
 
     private val io = Executors.newSingleThreadExecutor()
 
+    /**
+     * Build sessions run one at a time on their own thread, so streaming the template APK ([openTemplate]) never
+     * waits behind a long signing (feedback-680 P25.3).
+     */
+    private val buildExecutor = Executors.newSingleThreadExecutor()
+
     override fun onBind(intent: Intent?): IBinder = binder
 
     override fun onDestroy() {
         io.shutdownNow()
+        buildExecutor.shutdownNow()
         super.onDestroy()
     }
 
@@ -127,7 +134,7 @@ class ApkBuilderTemplatePluginService : Service() {
             context = this@ApkBuilderTemplatePluginService,
             request = request,
             callback = callback,
-            executor = io,
+            executor = buildExecutor,
         )
 
         override fun manageKeyStore(request: ApkKeyStoreRequest) =

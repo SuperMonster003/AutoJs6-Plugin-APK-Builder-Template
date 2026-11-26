@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import org.autojs.plugin.apkbuilder.template.ApkBuildProgress
+import org.autojs.plugin.apkbuilder.template.ApkBuildProgressExtraKeys
 import org.autojs.plugin.apkbuilder.template.ApkBuildRequest
 import org.autojs.plugin.apkbuilder.template.ApkBuildRequestExtraKeys
 import org.autojs.plugin.apkbuilder.template.ApkBuildResult
@@ -25,6 +26,7 @@ class RemoteApkBuildSession(
     private val executor: Executor,
     private val remoteBuildEnabled: Boolean = BuildConfig.ENABLE_APK_BUILD,
     private val usableSpaceProvider: (File) -> Long = { directory -> directory.usableSpace },
+    private val heartbeatIntervalMillis: Long = RemoteBuildHeartbeat.DEFAULT_INTERVAL_MILLIS,
 ) : IApkBuildSession.Stub() {
 
     private val appContext = context.applicationContext
@@ -34,6 +36,12 @@ class RemoteApkBuildSession(
     private val requestInputsClosed = AtomicBoolean(false)
     private val sensitiveRequestDataCleared = AtomicBoolean(false)
     private val workspaceLifecycleLock = Any()
+    private val worker = RemoteBuildWorkerInterrupter()
+    private val heartbeat = RemoteBuildHeartbeat<ApkBuildProgress>(
+        stepOf = { it.step },
+        send = { progress, beat -> sendProgress(if (beat == null) progress else progress.withBeat(beat)) },
+        intervalMillis = heartbeatIntervalMillis,
+    )
 
     @Volatile
     private var workerFinished = false
@@ -48,16 +56,20 @@ class RemoteApkBuildSession(
         if (!started.compareAndSet(false, true)) {
             return
         }
-        executor.execute { runSession() }
+        executor.execute { worker.runOn(::runSession) }
     }
 
     override fun cancel() {
         cancelled.set(true)
+        // Stops a signing that is already running (feedback-680 P25.3, T11); the flag alone is seen only between steps.
+        worker.interrupt()
     }
 
     override fun close() {
         closed.set(true)
         cancelled.set(true)
+        worker.interrupt()
+        heartbeat.close()
         closeRequestInputFds()
         clearSensitiveRequestData()
         synchronized(workspaceLifecycleLock) {
@@ -72,7 +84,10 @@ class RemoteApkBuildSession(
     private fun runSession() {
         var keepWorkspaceForResult = false
         val requestWarnings = arrayListOf<String>()
-        notifyStarted(updateProgress(ApkBuildProgress.STEP_PREPARE, "Preparing APK build workspace", null))
+        val startedProgress = updateProgress(ApkBuildProgress.STEP_PREPARE, "Preparing APK build workspace", null)
+        notifyStarted(startedProgress)
+        // Repeats the current step while it runs, so a long step is not taken for a stalled build (feedback-680 P25.2).
+        heartbeat.start(startedProgress)
         runCatching {
             ensureActive()
             ensureRemoteBuildEnabled()
@@ -94,14 +109,14 @@ class RemoteApkBuildSession(
                 availableBytes = usableSpaceProvider(appContext.cacheDir),
                 estimate = storageEstimate,
             )
-            notifyProgress(updateProgress(ApkBuildProgress.STEP_PREPARE, "Reading APK build request", request.outputFileName))
+            reportProgress(ApkBuildProgress(ApkBuildProgress.STEP_PREPARE, "Reading APK build request", request.outputFileName))
 
             val preparedWorkspace = RemoteApkBuildWorkspace.prepare(appContext, request, cancelled)
             synchronized(workspaceLifecycleLock) {
                 workspace = preparedWorkspace
             }
             projectConfig = RemoteEmbeddedNodePackagingPolicy.prepareProjectSource(projectConfig, preparedWorkspace.sourcePath)
-            notifyProgress(updateProgress(ApkBuildProgress.STEP_PREPARE, "APK build request validated", preparedWorkspace.sourcePath.path))
+            reportProgress(ApkBuildProgress(ApkBuildProgress.STEP_PREPARE, "APK build request validated", preparedWorkspace.sourcePath.path))
 
             ensureActive()
             val output = RemoteApkLightweightBuilder(
@@ -110,11 +125,10 @@ class RemoteApkBuildSession(
                 workspace = preparedWorkspace,
                 projectConfig = projectConfig,
                 cancelSignal = cancelled,
-                progress = { progress ->
-                    this.progress = progress
-                    notifyProgress(progress)
-                },
+                progress = ::reportProgress,
+                writingFile = heartbeat::measure,
             ).build()
+            heartbeat.close()
             val outputFd = ParcelFileDescriptor.open(output.apkFile, ParcelFileDescriptor.MODE_READ_ONLY)
             val warnings = (requestWarnings + output.warnings).filter { it.isNotBlank() }.distinct()
             val result = ApkBuildResult(
@@ -138,12 +152,9 @@ class RemoteApkBuildSession(
             keepWorkspaceForResult = notifyCompleted(result)
             closeOutputFd(outputFd)
         }.onFailure { error ->
+            heartbeat.close()
             val unsupported = error.findUnsupportedCause()
-            val status = when {
-                cancelled.get() -> ApkBuildResult.STATUS_CANCELLED
-                unsupported != null -> ApkBuildResult.STATUS_UNSUPPORTED
-                else -> ApkBuildResult.STATUS_FAILED
-            }
+            val status = RemoteBuildTerminalStatus.of(cancelRequested = cancelled.get(), unsupported = unsupported != null)
             val result = ApkBuildResult(
                 status = status,
                 compatibilityLevel = if (unsupported != null) {
@@ -168,6 +179,7 @@ class RemoteApkBuildSession(
                 notifyFailed(result)
             }
         }.also {
+            heartbeat.close()
             closeRequestInputFds()
             clearSensitiveRequestData()
             finishWorkspaceLifecycle(keepWorkspaceForResult)
@@ -199,6 +211,25 @@ class RemoteApkBuildSession(
     private fun notifyProgress(progress: ApkBuildProgress) {
         notifyCallback("progress") { callback?.onProgress(progress) }
     }
+
+    private fun reportProgress(progress: ApkBuildProgress) {
+        heartbeat.report(progress)
+    }
+
+    private fun sendProgress(progress: ApkBuildProgress) {
+        this.progress = progress
+        notifyProgress(progress)
+    }
+
+    private fun ApkBuildProgress.withBeat(beat: RemoteBuildHeartbeat.Beat): ApkBuildProgress = copy(
+        extras = Bundle().apply {
+            extras?.let { putAll(it) }
+            putBoolean(ApkBuildProgressExtraKeys.HEARTBEAT, true)
+            putLong(ApkBuildProgressExtraKeys.ELAPSED_MILLIS, beat.elapsedMillis)
+            putLong(ApkBuildProgressExtraKeys.HEARTBEAT_INTERVAL_MILLIS, beat.intervalMillis)
+            beat.bytesWritten?.let { putLong(ApkBuildProgressExtraKeys.BYTES_WRITTEN, it) }
+        },
+    )
 
     private fun notifyCompleted(result: ApkBuildResult): Boolean {
         return notifyTerminalCallback("completed") { callback!!.onCompleted(result) }
