@@ -7,6 +7,9 @@
   "$data": {
     "v1.3.0": {
       "released_date": "2026/12/03",
+      "hint": [
+        "Runtime Kit (AutoJs6 6.8.1 / 6642): Apps packaged with this version no longer contain the features used only by AutoJs6; modules that need plugins, such as camera, gallery and terminal, are unavailable in packaged apps and report PACKAGED_APP_UNAVAILABLE when called"
+      ],
       "feature": [
         "Packaged apps can keep only selected languages: the retained languages option on the build page (project config field locales) removes the interface text and language files of all other languages, the system app language list shows only the retained languages, and the APK gets smaller; default resources and English are always kept, and all languages are kept when nothing is set",
         "Packaged apps can leave out the accessibility service or the notification listener service: the matching options on the build page (project config fields accessibilityService / notificationListenerService) remove the service declarations, so the packaged app no longer appears in the system accessibility service list or notification access list; both are declared when nothing is set",
@@ -14,6 +17,9 @@
       ],
       "fix": [
         "Runtime Kit (AutoJs6 6.8.1 / 6642): Packaged apps with \"Startup requires shared storage access\" turned on (requiresSharedStorage in launchConfig of project.json) crashing as soon as the storage access dialog appeared, when access had not been granted yet and the splash screen was shown on launch; on Android 10 and below, the dialog no longer mentions \"All files access\", which those versions do not have; apps already packaged need to be packaged again with this version",
+        "Runtime Kit (AutoJs6 6.8.1 / 6642): When the project.json of a packaged app did not include the permissions needed for the foreground service, screen capture or running on boot, the app crashed as soon as \"Foreground service\" was turned on, failed only after the screen capture permission was granted, or did not run on boot without any hint; these permissions are now always kept when packaging, and the reason is stated directly when they are missing; apps already packaged need to be packaged again with this version",
+        "Runtime Kit (AutoJs6 6.8.1 / 6642): Packaged apps could not see other apps on Android 11 and later, so app.launch / launchApp returned false for installed apps, and app.launchApp did not launch the app with a launch entry when several apps shared the same name; apps already packaged need to be packaged again with this version",
+        "Runtime Kit (AutoJs6 6.8.1 / 6642): Packaged apps whose accessibility service was off asked to choose AutoJs6 instead of the packaged app itself, and did not read useFeatures, so continuation could not be used; apps already packaged need to be packaged again with this version",
         "Cancelling a build during the signing step logged a ClosedByInterruptException error and reported the build as failed instead of cancelled; cancelling now stops the signing at once, deletes the unfinished output and reports the build as cancelled, and the app can be built again right away"
       ],
       "improvement": [

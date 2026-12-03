@@ -8,10 +8,14 @@
 
 ###### 2026/12/03
 
+* `提示` Runtime Kit (AutoJs6 6.8.1 / 6642): 用本版本打包的应用不再包含只供 AutoJs6 使用的功能, camera, gallery, terminal 等需要插件的模块在打包应用中不可用, 调用时报 PACKAGED_APP_UNAVAILABLE
 * `新增` 打包应用可只保留部分语言: 按打包页的保留语言选项 (项目配置 locales 字段) 移除其余语言的界面文字与语言文件, 系统的应用语言列表只列出保留的语言, 安装包随之变小; 默认资源与英文始终保留, 未设置时保留全部语言
 * `新增` 打包应用可不声明无障碍服务或通知监听服务: 按打包页的对应选项 (项目配置 accessibilityService / notificationListenerService 字段) 移除服务声明, 打包应用不再出现在系统的无障碍服务列表或通知使用权列表里; 未设置时照常声明
 * `新增` 打包应用可选附带运行时 DEX 编译: 勾选打包页的运行时 DEX 编译选项 (项目配置 libs 中的 Runtime DEX Compilation) 时, 并入 Runtime Kit 附带的 R8 (D8) 编译器, 打包应用可在运行时把含 class 文件的 jar 转换为 dex 后加载 (例如 runtime.loadJar); 未勾选时不带编译器, 安装包约小 6 MiB (需要与 AutoJs6 6.8.1 或更高版本配套的构建)
 * `修复` Runtime Kit (AutoJs6 6.8.1 / 6642): 打包应用开启 "启动需要共享存储访问" (project.json 中 launchConfig 的 requiresSharedStorage) 且尚未获得存储权限时, 如果启动时显示启动页, 应用一弹出存储授权对话框就闪退的问题; 在 Android 10 及以下, 该对话框不再提及这些系统没有的 "所有文件访问权限"; 已打包的应用需用本版本重新打包
+* `修复` Runtime Kit (AutoJs6 6.8.1 / 6642): 打包应用的 project.json 未包含前台服务, 屏幕捕获或开机启动所需的权限时, 开启 "前台服务" 即崩溃, 截图授权同意后才失败, 或开机不运行且没有提示的问题; 现在打包时始终保留这些权限, 缺少时直接说明原因; 已打包的应用需用本版本重新打包
+* `修复` Runtime Kit (AutoJs6 6.8.1 / 6642): 打包应用在 Android 11 及以上看不到其他应用, app.launch / launchApp 对已安装的应用返回 false, 以及 app.launchApp 遇到同名的多个应用时不启动有启动入口的那个的问题; 已打包的应用需用本版本重新打包
+* `修复` Runtime Kit (AutoJs6 6.8.1 / 6642): 打包应用的无障碍服务未开启时提示选择 AutoJs6 而不是打包应用自己, 以及不读取 useFeatures 导致无法使用 continuation 的问题; 已打包的应用需用本版本重新打包
 * `修复` 在签名步骤取消打包时, 日志写出 ClosedByInterruptException 错误并按打包失败报告, 而不是报告已取消的问题; 现在取消立即中断签名并删除未完成的输出, 报告为已取消, 之后可以立即再次打包
 * `优化` Runtime Kit (AutoJs6 6.8.1 / 6642): 打包应用不再包含只供 AutoJs6 使用的界面代码, 资源与文字 (主页, 设置, 编辑器, 插件中心等), 安装包约小 5 MiB, 每种界面语言的文字也约为此前的一半
 * `优化` Runtime Kit (AutoJs6 6.8.1 / 6642): 打包应用从后台用 app.launch 等方法打开其他应用时, 警告逐项写明缺少的权限 ("显示在其他应用上层", MIUI / HyperOS 的 "后台弹出界面") 与在系统设置中的授予位置; 打包应用没有声明 SYSTEM_ALERT_WINDOW 时提示在打包页勾选后重新打包

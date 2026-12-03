@@ -7,6 +7,9 @@
   "$data": {
     "v1.3.0": {
       "released_date": "2026/12/03",
+      "hint": [
+        "Runtime Kit (AutoJs6 6.8.1 / 6642): Les applications empaquetées avec cette version ne contiennent plus les fonctions réservées à AutoJs6; les modules qui nécessitent un plugin, comme camera, gallery et terminal, ne sont pas disponibles dans les applications empaquetées et leurs appels échouent avec PACKAGED_APP_UNAVAILABLE"
+      ],
       "feature": [
         "Les applications empaquetées peuvent ne garder que certaines langues : l'option des langues conservées de la page de génération (champ locales de la configuration du projet) retire les textes d'interface et les fichiers des autres langues, la liste des langues de l'application du système n'affiche que les langues conservées et l'APK est plus léger ; les ressources par défaut et l'anglais sont toujours conservés, et toutes les langues le sont si rien n'est défini",
         "Les applications empaquetées peuvent ne pas déclarer le service d'accessibilité ou le service d'écoute des notifications : les options correspondantes de la page de génération (champs accessibilityService / notificationListenerService de la configuration du projet) retirent ces déclarations, et l'application n'apparaît plus dans la liste des services d'accessibilité ni dans celle de l'accès aux notifications du système ; les deux sont déclarés si rien n'est défini",
@@ -14,6 +17,9 @@
       ],
       "fix": [
         "Runtime Kit (AutoJs6 6.8.1 / 6642): Les applications empaquetées avec \"Le démarrage nécessite un accès au stockage partagé\" activé (requiresSharedStorage dans launchConfig de project.json) plantaient dès l'apparition de la boîte de dialogue d'accès au stockage, lorsque l'accès n'était pas encore accordé et que l'écran de démarrage s'affichait au lancement ; sous Android 10 et versions antérieures, la boîte de dialogue ne mentionne plus \"L'accès à tous les fichiers\", absent de ces versions ; les applications déjà empaquetées doivent être empaquetées à nouveau avec cette version",
+        "Runtime Kit (AutoJs6 6.8.1 / 6642): Lorsque le project.json d'une application empaquetée n'incluait pas les autorisations requises par le service d'avant-plan, la capture d'écran ou le lancement au démarrage, l'activation de \"Service d'avant-plan\" provoquait un plantage, la capture d'écran n'échouait qu'après l'acceptation de l'autorisation, ou l'application ne se lançait pas au démarrage sans aucune indication; ces autorisations sont désormais toujours conservées lors de l'empaquetage, et leur absence est expliquée directement; les applications déjà empaquetées doivent être empaquetées à nouveau avec cette version",
+        "Runtime Kit (AutoJs6 6.8.1 / 6642): Les applications empaquetées ne voyaient pas les autres applications sous Android 11 et versions ultérieures, et app.launch / launchApp renvoyaient false pour des applications installées; de plus, app.launchApp ne lançait pas celle qui a un point d'entrée de lancement lorsque plusieurs applications portent le même nom; les applications déjà empaquetées doivent être empaquetées à nouveau avec cette version",
+        "Runtime Kit (AutoJs6 6.8.1 / 6642): Lorsque le service d'accessibilité d'une application empaquetée était désactivé, l'invite demandait de choisir AutoJs6 au lieu de l'application empaquetée elle-même, et les applications empaquetées ne lisaient pas useFeatures et ne pouvaient donc pas utiliser continuation; les applications déjà empaquetées doivent être empaquetées à nouveau avec cette version",
         "Annuler une génération pendant l'étape de signature consignait une erreur ClosedByInterruptException et signalait la génération comme un échec au lieu d'une annulation; l'annulation interrompt désormais immédiatement la signature, supprime la sortie inachevée et signale la génération comme annulée, et l'application peut être générée de nouveau tout de suite"
       ],
       "improvement": [

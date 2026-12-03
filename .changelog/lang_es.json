@@ -7,6 +7,9 @@
   "$data": {
     "v1.3.0": {
       "released_date": "2026/12/03",
+      "hint": [
+        "Runtime Kit (AutoJs6 6.8.1 / 6642): Las aplicaciones empaquetadas con esta versión ya no incluyen las funciones que solo usa AutoJs6; los módulos que requieren plugins, como camera, gallery y terminal, no están disponibles en las aplicaciones empaquetadas, y al llamarlos se produce el error PACKAGED_APP_UNAVAILABLE"
+      ],
       "feature": [
         "Las aplicaciones empaquetadas pueden conservar solo algunos idiomas: la opción de idiomas conservados de la página de compilación (campo locales de la configuración del proyecto) elimina los textos de interfaz y los archivos de los demás idiomas, la lista de idiomas de la aplicación del sistema muestra solo los conservados y el APK ocupa menos; los recursos predeterminados y el inglés se conservan siempre, y sin configuración se conservan todos los idiomas",
         "Las aplicaciones empaquetadas pueden omitir el servicio de accesibilidad o el servicio de escucha de notificaciones: las opciones correspondientes de la página de compilación (campos accessibilityService / notificationListenerService de la configuración del proyecto) eliminan esas declaraciones, y la aplicación deja de aparecer en la lista de servicios de accesibilidad o de acceso a notificaciones del sistema; sin configuración ambos se declaran",
@@ -14,6 +17,9 @@
       ],
       "fix": [
         "Runtime Kit (AutoJs6 6.8.1 / 6642): Las aplicaciones empaquetadas con \"El inicio requiere acceso al almacenamiento compartido\" activado (requiresSharedStorage en launchConfig de project.json) se cerraban en cuanto aparecía el diálogo de acceso al almacenamiento, si aún no tenían el acceso y mostraban la pantalla de inicio al iniciar; en Android 10 y versiones anteriores, el diálogo ya no menciona \"El acceso a todos los archivos\", que esas versiones no tienen; las aplicaciones ya empaquetadas deben empaquetarse de nuevo con esta versión",
+        "Runtime Kit (AutoJs6 6.8.1 / 6642): Cuando el project.json de una aplicación empaquetada no incluía los permisos necesarios para el servicio de primer plano, la captura de pantalla o el inicio al arrancar, activar \"Servicio de primer plano\" provocaba un cierre inesperado, la captura de pantalla solo fallaba después de aceptar la autorización, o la aplicación no se ejecutaba al arrancar sin ningún aviso; ahora estos permisos se conservan siempre al empaquetar y, si faltan, se indica directamente el motivo; las aplicaciones ya empaquetadas deben empaquetarse de nuevo con esta versión",
+        "Runtime Kit (AutoJs6 6.8.1 / 6642): Las aplicaciones empaquetadas no veían otras aplicaciones en Android 11 y posteriores, app.launch / launchApp devolvían false para aplicaciones instaladas, y app.launchApp no iniciaba la que tiene punto de entrada de inicio cuando varias aplicaciones compartían el mismo nombre; las aplicaciones ya empaquetadas deben empaquetarse de nuevo con esta versión",
+        "Runtime Kit (AutoJs6 6.8.1 / 6642): En las aplicaciones empaquetadas, el aviso de servicio de accesibilidad desactivado pedía elegir AutoJs6 en lugar de la propia aplicación empaquetada, y no se leía useFeatures, por lo que no se podía usar continuation; las aplicaciones ya empaquetadas deben empaquetarse de nuevo con esta versión",
         "Al cancelar una compilación durante el paso de firma, el registro mostraba un error ClosedByInterruptException y la compilación se notificaba como fallida en lugar de cancelada; ahora cancelar detiene la firma de inmediato, elimina la salida sin terminar y notifica la compilación como cancelada, y la aplicación puede volver a compilarse enseguida"
       ],
       "improvement": [

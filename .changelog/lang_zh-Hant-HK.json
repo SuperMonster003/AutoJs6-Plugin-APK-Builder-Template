@@ -7,6 +7,9 @@
   "$data": {
     "v1.3.0": {
       "released_date": "2026/12/03",
+      "hint": [
+        "Runtime Kit (AutoJs6 6.8.1 / 6642): 用本版本打包的應用程式不再包含只供 AutoJs6 使用的功能, camera, gallery, terminal 等需要插件的模塊在打包應用程式中不可用, 調用時報 PACKAGED_APP_UNAVAILABLE"
+      ],
       "feature": [
         "打包應用程式可只保留部分語言: 按打包頁的保留語言選項 (項目設定 locales 欄位) 移除其餘語言的介面文字與語言檔案, 系統的應用程式語言列表只列出保留的語言, 安裝套件隨之縮小; 預設資源與英文始終保留, 未設定時保留全部語言",
         "打包應用程式可不聲明無障礙服務或通知監聽服務: 按打包頁的對應選項 (項目設定 accessibilityService / notificationListenerService 欄位) 移除服務聲明, 打包應用程式不再出現在系統的無障礙服務列表或通知存取權列表中; 未設定時照常聲明",
@@ -14,6 +17,9 @@
       ],
       "fix": [
         "Runtime Kit (AutoJs6 6.8.1 / 6642): 打包應用程式開啟 \"啟動需要共用儲存空間存取\" (project.json 中 launchConfig 的 requiresSharedStorage) 且尚未獲得儲存權限時, 如果啟動時顯示啟動頁, 應用程式一彈出儲存授權對話框就閃退的問題; 在 Android 10 及以下, 該對話框不再提及這些系統沒有的 \"所有檔案存取權\"; 已打包的應用程式需用本版本重新打包",
+        "Runtime Kit (AutoJs6 6.8.1 / 6642): 打包應用程式的 project.json 未包含前台服務, 屏幕捕獲或開機啟動所需的權限時, 開啟 \"前台服務\" 即崩潰, 截圖授權同意後才失敗, 或開機不運行且沒有提示的問題; 現在打包時始終保留這些權限, 缺少時直接說明原因; 已打包的應用程式需用本版本重新打包",
+        "Runtime Kit (AutoJs6 6.8.1 / 6642): 打包應用程式在 Android 11 及以上看不到其他應用程式, app.launch / launchApp 對已安裝的應用程式返回 false, 以及 app.launchApp 遇到同名的多個應用程式時不啟動有啟動入口的那個的問題; 已打包的應用程式需用本版本重新打包",
+        "Runtime Kit (AutoJs6 6.8.1 / 6642): 打包應用程式的無障礙服務未開啟時提示選擇 AutoJs6 而不是打包應用程式自己, 以及不讀取 useFeatures 導致無法使用 continuation 的問題; 已打包的應用程式需用本版本重新打包",
         "在簽名步驟取消打包時, 日誌寫出 ClosedByInterruptException 錯誤並按打包失敗報告, 而不是報告已取消的問題; 現在取消立即中斷簽名並刪除未完成的輸出, 報告為已取消, 之後可以立即再次打包"
       ],
       "improvement": [
