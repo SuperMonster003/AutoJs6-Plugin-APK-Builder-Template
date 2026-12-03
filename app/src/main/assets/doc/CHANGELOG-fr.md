@@ -6,7 +6,7 @@
 
 # v1.3.0
 
-###### 2026/11/20
+###### 2026/12/03
 
 * `Fonctionnalité` Les applications empaquetées peuvent ne garder que certaines langues : l'option des langues conservées de la page de génération (champ locales de la configuration du projet) retire les textes d'interface et les fichiers des autres langues, la liste des langues de l'application du système n'affiche que les langues conservées et l'APK est plus léger ; les ressources par défaut et l'anglais sont toujours conservés, et toutes les langues le sont si rien n'est défini
 * `Fonctionnalité` Les applications empaquetées peuvent ne pas déclarer le service d'accessibilité ou le service d'écoute des notifications : les options correspondantes de la page de génération (champs accessibilityService / notificationListenerService de la configuration du projet) retirent ces déclarations, et l'application n'apparaît plus dans la liste des services d'accessibilité ni dans celle de l'accès aux notifications du système ; les deux sont déclarés si rien n'est défini
@@ -17,6 +17,8 @@
 * `Amélioration` Runtime Kit (AutoJs6 6.8.1 / 6642): Lorsqu'une application empaquetée ouvre une autre application depuis l'arrière-plan avec app.launch ou une méthode semblable, l'avertissement indique chaque autorisation manquante ("afficher par-dessus d'autres applications", et "Afficher les fenêtres pop-up lors de l'exécution en arrière-plan" sur MIUI / HyperOS) et où l'accorder dans les paramètres système; une application empaquetée qui ne déclare pas SYSTEM_ALERT_WINDOW est invitée à la cocher dans la page de génération puis à générer de nouveau
 * `Amélioration` Lors d'une génération réussie, les langues conservées ignorées (langues que le modèle ne fournit pas) et l'absence du module complémentaire de compilation DEX à l'exécution sont signalées séparément à AutoJs6, qui les indique dans la boîte de dialogue de réussite dans la langue de l'interface (nécessite AutoJs6 6.8.1 ou ultérieur)
 * `Amélioration` Pendant les étapes longues comme la signature, le temps écoulé dans l'étape et la taille déjà écrite sont signalés à AutoJs6 toutes les 5 secondes, qui affiche ainsi la progression en continu et n'affiche plus d'avertissement d'absence de progression tant que l'étape se déroule normalement (nécessite AutoJs6 6.8.1 ou ultérieur)
+* `Amélioration` Réécriture des instructions affichées dans le Centre des plugins en quatre parties: prise en main, fonctionnalités principales, prérequis et questions fréquentes
+* `Amélioration` Remplacement des liens vers autojs6.com par leurs adresses GitHub (ce domaine expire en mars 2027)
 
 # v1.2.27
 

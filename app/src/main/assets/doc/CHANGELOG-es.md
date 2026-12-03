@@ -6,7 +6,7 @@
 
 # v1.3.0
 
-###### 2026/11/20
+###### 2026/12/03
 
 * `Función` Las aplicaciones empaquetadas pueden conservar solo algunos idiomas: la opción de idiomas conservados de la página de compilación (campo locales de la configuración del proyecto) elimina los textos de interfaz y los archivos de los demás idiomas, la lista de idiomas de la aplicación del sistema muestra solo los conservados y el APK ocupa menos; los recursos predeterminados y el inglés se conservan siempre, y sin configuración se conservan todos los idiomas
 * `Función` Las aplicaciones empaquetadas pueden omitir el servicio de accesibilidad o el servicio de escucha de notificaciones: las opciones correspondientes de la página de compilación (campos accessibilityService / notificationListenerService de la configuración del proyecto) eliminan esas declaraciones, y la aplicación deja de aparecer en la lista de servicios de accesibilidad o de acceso a notificaciones del sistema; sin configuración ambos se declaran
@@ -17,6 +17,8 @@
 * `Mejora` Runtime Kit (AutoJs6 6.8.1 / 6642): Cuando una aplicación empaquetada abre otra aplicación desde segundo plano con app.launch u otros métodos similares, la advertencia indica cada permiso que falta ("mostrar sobre otras aplicaciones", y "Mostrar ventanas emergentes mientras se ejecuta en segundo plano" en MIUI / HyperOS) y dónde concederlo en los ajustes del sistema; a una aplicación empaquetada que no declara SYSTEM_ALERT_WINDOW se le indica marcarlo en la página de compilación y volver a compilar
 * `Mejora` Al compilar con éxito, los idiomas conservados que se ignoraron (idiomas que la plantilla no ofrece) y la falta del complemento de compilación DEX en tiempo de ejecución se comunican a AutoJs6 por separado, que los indica en el diálogo de compilación correcta en el idioma actual de la interfaz (requiere AutoJs6 6.8.1 o posterior)
 * `Mejora` Durante los pasos largos como la firma, el tiempo transcurrido en el paso y el tamaño ya escrito se comunican a AutoJs6 cada 5 segundos, que así muestra el avance de forma continua y no muestra el aviso de falta de avance mientras el paso transcurre con normalidad (requiere AutoJs6 6.8.1 o posterior)
+* `Mejora` Se reescribieron las instrucciones del Centro de plugins en cuatro partes: primeros pasos, funciones principales, requisitos y preguntas frecuentes
+* `Mejora` Se reemplazaron los enlaces a autojs6.com por sus direcciones en GitHub (el dominio caduca en marzo de 2027)
 
 # v1.2.27
 

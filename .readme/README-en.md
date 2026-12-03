@@ -240,7 +240,7 @@ ROADMAP.md records the formal plugin-managed build path, release candidates, per
 
 # v1.3.0
 
-###### 2026/11/20
+###### 2026/12/03
 
 * `Feature` Packaged apps can keep only selected languages: the retained languages option on the build page (project config field locales) removes the interface text and language files of all other languages, the system app language list shows only the retained languages, and the APK gets smaller; default resources and English are always kept, and all languages are kept when nothing is set
 * `Feature` Packaged apps can leave out the accessibility service or the notification listener service: the matching options on the build page (project config fields accessibilityService / notificationListenerService) remove the service declarations, so the packaged app no longer appears in the system accessibility service list or notification access list; both are declared when nothing is set
@@ -251,6 +251,8 @@ ROADMAP.md records the formal plugin-managed build path, release candidates, per
 * `Improvement` Runtime Kit (AutoJs6 6.8.1 / 6642): When a packaged app opens another app from the background with app.launch and similar methods, the warning lists each missing permission ("display over other apps", and "Display pop-up windows while running in the background" on MIUI / HyperOS) and where to grant it in the system settings; a packaged app that does not declare SYSTEM_ALERT_WINDOW is told to check it on the build page and build again
 * `Improvement` On a successful build, the ignored retained languages (languages the template does not provide) and a missing runtime DEX compilation add-on are now reported to AutoJs6 separately, so AutoJs6 can mention them in the build success dialog in the current interface language (requires AutoJs6 6.8.1 or later)
 * `Improvement` During long steps such as signing, the time spent in the step and the size written so far are reported to AutoJs6 every 5 seconds, so AutoJs6 keeps showing progress and no longer shows a no-progress notice while the step runs normally (requires AutoJs6 6.8.1 or later)
+* `Improvement` Rewrote the instructions shown in Plugin Center in four parts: getting started, main features, requirements and FAQ
+* `Improvement` Updated the links to autojs6.com to their GitHub addresses (the domain expires in March 2027)
 
 # v1.2.27
 
