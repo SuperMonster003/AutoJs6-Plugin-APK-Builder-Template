@@ -36,4 +36,4 @@ APK Builder Template предоставляет шаблон автономно�
 
 У плагина нет собственной точки входа, его вызывает только AutoJs6 при упаковке. Установку можно проверить в списке приложений в системных настройках.
 
-Параметры упаковки проекта описаны в [документации AutoJs6 > Конфигурация проекта](https://docs.autojs6.com/#/projectConfig), другие сведения см. на [странице проекта](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template).
+Параметры упаковки проекта описаны в [документации AutoJs6 > Конфигурация проекта](https://supermonster003.github.io/AutoJs6-Documentation/#/projectConfig), другие сведения см. на [странице проекта](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template).

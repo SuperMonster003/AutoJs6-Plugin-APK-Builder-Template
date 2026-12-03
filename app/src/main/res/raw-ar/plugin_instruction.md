@@ -36,4 +36,4 @@
 
 لا يملك المكون مدخلا خاصا به, ويستدعيه AutoJs6 فقط أثناء الحزم. يمكن التأكد من تثبيته في قائمة التطبيقات في إعدادات النظام.
 
-راجع [وثائق AutoJs6 > إعدادات المشروع](https://docs.autojs6.com/#/projectConfig) لإعدادات حزم المشروع, و [صفحة المشروع](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template) لمعلومات أخرى.
+راجع [وثائق AutoJs6 > إعدادات المشروع](https://supermonster003.github.io/AutoJs6-Documentation/#/projectConfig) لإعدادات حزم المشروع, و [صفحة المشروع](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template) لمعلومات أخرى.

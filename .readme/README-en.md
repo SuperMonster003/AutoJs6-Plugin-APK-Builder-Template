@@ -302,7 +302,7 @@ app/src/main/assets/doc/CHANGELOG-*.md
 ******
 
 - AutoJs6 main project: https://github.com/SuperMonster003/AutoJs6
-- AutoJs6 documentation: https://docs.autojs6.com
+- AutoJs6 documentation: https://supermonster003.github.io/AutoJs6-Documentation
 
 
 [16 KB page alignment and build verification](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template/blob/master/docs/16kb.md)

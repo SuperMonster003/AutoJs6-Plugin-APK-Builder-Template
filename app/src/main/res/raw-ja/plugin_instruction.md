@@ -36,4 +36,4 @@ APK Builder Template は AutoJs6 の "APK のビルド" に独立アプリのテ
 
 プラグインには独自の入口がなく, パッケージ化の際に AutoJs6 から呼び出されるだけです. インストールされていることはシステム設定のアプリ一覧で確認できます.
 
-プロジェクトのパッケージ化設定は [AutoJs6 ドキュメント > プロジェクト設定](https://docs.autojs6.com/#/projectConfig) を, その他の情報は [プロジェクトホームページ](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template) を参照してください.
+プロジェクトのパッケージ化設定は [AutoJs6 ドキュメント > プロジェクト設定](https://supermonster003.github.io/AutoJs6-Documentation/#/projectConfig) を, その他の情報は [プロジェクトホームページ](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template) を参照してください.

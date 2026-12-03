@@ -36,4 +36,4 @@ Lorsque le build correspondant à l'AutoJs6 actuel a une version inférieure à 
 
 Le plugin n'a pas d'entrée propre et n'est appelé par AutoJs6 que pendant l'empaquetage. Son installation peut être vérifiée dans la liste des applications des paramètres du système.
 
-Les paramètres d'empaquetage d'un projet sont décrits dans [Documentation AutoJs6 > Configuration du projet](https://docs.autojs6.com/#/projectConfig); les autres informations se trouvent sur la [page du projet](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template).
+Les paramètres d'empaquetage d'un projet sont décrits dans [Documentation AutoJs6 > Configuration du projet](https://supermonster003.github.io/AutoJs6-Documentation/#/projectConfig); les autres informations se trouvent sur la [page du projet](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template).

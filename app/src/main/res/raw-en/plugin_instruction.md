@@ -36,4 +36,4 @@ When the plugin build that matches the current AutoJs6 has a lower version than 
 
 The plugin has no entry of its own and is only called by AutoJs6 while packaging. Its installation can be confirmed in the app list of the system settings.
 
-See [AutoJs6 documentation > Project configuration](https://docs.autojs6.com/#/projectConfig) for packaging settings of a project, and the [project homepage](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template) for other information.
+See [AutoJs6 documentation > Project configuration](https://supermonster003.github.io/AutoJs6-Documentation/#/projectConfig) for packaging settings of a project, and the [project homepage](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template) for other information.

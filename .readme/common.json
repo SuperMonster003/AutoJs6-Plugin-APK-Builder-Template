@@ -4,7 +4,7 @@
   "icon_alt": "autojs6-plugin-apk-builder-template-ic-launcher",
   "license_url": "{{ repo_url }}/blob/master/LICENSE",
   "autojs6_repo_url": "https://github.com/SuperMonster003/AutoJs6",
-  "autojs6_docs_url": "https://docs.autojs6.com",
+  "autojs6_docs_url": "https://supermonster003.github.io/AutoJs6-Documentation",
   "runtime_kits_repo_url": "https://github.com/SuperMonster003/AutoJs6-Runtime-Kits",
   "runtime_kit_files": "template.apk\ntemplate.apk.sha256\ndefault_key_store.bks\ndefault_key_store.bks.sha256\nruntime-kit.json\nbuild-contract.json\npublic-api.txt\nassets-manifest.json\nnative-libs.json\nprovenance.json\naddons/dex-compiler/ (AutoJs6 6.8.1+)",
   "discovery_ids": "Plugin ID:  autojs6-apk-builder-template\nEngine:     apk-builder-template\nVariant:    inrt-universal\nActions:    org.autojs.plugin.INFO / org.autojs.plugin.APK_BUILDER\nTemplate:   org.autojs.autojs6.inrt",

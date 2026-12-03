@@ -36,4 +36,4 @@ APK Builder Template 為 AutoJs6 的 "打包應用" 提供獨立應用模板與�
 
 插件沒有獨立入口, 只在打包時由 AutoJs6 調用. 可在系統設置的應用列表中確認已經安裝.
 
-項目的打包配置見 [AutoJs6 文檔 > 項目配置](https://docs.autojs6.com/#/projectConfig), 其他資訊見 [項目主頁](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template).
+項目的打包配置見 [AutoJs6 文檔 > 項目配置](https://supermonster003.github.io/AutoJs6-Documentation/#/projectConfig), 其他資訊見 [項目主頁](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template).

@@ -36,4 +36,4 @@ APK Builder Template 은 AutoJs6 의 "APK 빌드" 에 독립 앱 템플릿과 �
 
 플러그인에는 별도의 진입점이 없으며 패키징할 때만 AutoJs6 가 호출합니다. 설치 여부는 시스템 설정의 앱 목록에서 확인할 수 있습니다.
 
-프로젝트의 패키징 설정은 [AutoJs6 문서 > 프로젝트 설정](https://docs.autojs6.com/#/projectConfig) 을, 기타 정보는 [프로젝트 홈페이지](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template) 를 참고하세요.
+프로젝트의 패키징 설정은 [AutoJs6 문서 > 프로젝트 설정](https://supermonster003.github.io/AutoJs6-Documentation/#/projectConfig) 을, 기타 정보는 [프로젝트 홈페이지](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template) 를 참고하세요.

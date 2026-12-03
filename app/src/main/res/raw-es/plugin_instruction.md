@@ -36,4 +36,4 @@ Cuando la compilación que corresponde al AutoJs6 actual tiene una versión infe
 
 El plugin no tiene una entrada propia y AutoJs6 solo lo llama al empaquetar. Su instalación se puede comprobar en la lista de aplicaciones de los ajustes del sistema.
 
-Consulte [Documentación de AutoJs6 > Configuración del proyecto](https://docs.autojs6.com/#/projectConfig) para los ajustes de empaquetado de un proyecto, y la [página del proyecto](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template) para más información.
+Consulte [Documentación de AutoJs6 > Configuración del proyecto](https://supermonster003.github.io/AutoJs6-Documentation/#/projectConfig) para los ajustes de empaquetado de un proyecto, y la [página del proyecto](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template) para más información.
