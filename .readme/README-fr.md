@@ -228,7 +228,7 @@ keyPassword=...
 
 ******
 
-ROADMAP.md suit sous forme de liste vérifiable le build formel géré par le plugin, les candidats, la livraison par ABI, la compatibilité, les preuves de sécurité et l'assurance après GA.
+ROADMAP.md consigne sous forme de liste vérifiable le build formel géré par le plugin, les candidats, la livraison par ABI, la compatibilité, les preuves de sécurité et l'assurance après GA. Les capacités ci-dessus et les éléments cochés de ROADMAP reflètent l'existant ; les éléments non cochés, tels que l'assurance après GA, n'ont pas été implémentés.
 
 - [Voir ROADMAP.md](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template/blob/master/ROADMAP.md)
 

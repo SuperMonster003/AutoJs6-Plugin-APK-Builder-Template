@@ -228,7 +228,7 @@ keyPassword=...
 
 ******
 
-ROADMAP.md 以可核查清單追蹤正式外掛託管建置, 發布候選, 分 ABI 交付, 相容性, 安全證據與 GA 後保證. 歡迎透過 Issues 參與討論.
+ROADMAP.md 以可核查清單記錄正式外掛託管建置, 發布候選, 分 ABI 交付, 相容性, 安全證據與 GA 後保證. 已實現能力以上文與 ROADMAP 勾選條目為準; GA 後保證等未勾選條目沒有實作.
 
 - [查看 ROADMAP.md](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template/blob/master/ROADMAP.md)
 

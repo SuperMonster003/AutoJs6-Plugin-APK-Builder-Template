@@ -228,7 +228,7 @@ keyPassword=...
 
 ******
 
-ROADMAP.md 에서 정식 플러그인 관리 빌드, 후보, ABI 별 배포, 호환성, 보안 증거와 GA 이후 보증을 검증 가능한 목록으로 추적합니다.
+ROADMAP.md 에는 정식 플러그인 관리 빌드, 후보, ABI 별 배포, 호환성, 보안 증거와 GA 이후 보증이 검증 가능한 목록으로 기록되어 있습니다. 구현된 기능은 위 내용과 ROADMAP 의 체크된 항목이 기준입니다. GA 이후 보증 등 체크되지 않은 항목은 구현되지 않았습니다.
 
 - [ROADMAP.md 보기](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template/blob/master/ROADMAP.md)
 

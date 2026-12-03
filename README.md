@@ -228,7 +228,7 @@ keyPassword=...
 
 ******
 
-ROADMAP.md 以可核查清单跟踪正式插件托管构建, 发布候选, 分 ABI 交付, 兼容性, 安全证据与 GA 后保证. 欢迎通过 Issues 参与讨论.
+ROADMAP.md 以可核查清单记录正式插件托管构建, 发布候选, 分 ABI 交付, 兼容性, 安全证据与 GA 后保证. 已实现能力以上文与 ROADMAP 勾选条目为准; GA 后保证等未勾选条目没有实施.
 
 - [查看 ROADMAP.md](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template/blob/master/ROADMAP.md)
 

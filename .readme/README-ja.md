@@ -228,7 +228,7 @@ keyPassword=...
 
 ******
 
-ROADMAP.md では正式なプラグイン管理ビルド, 候補, ABI 別配布, 互換性, セキュリティ証拠, GA 後保証を検証可能な一覧で追跡します.
+ROADMAP.md には正式なプラグイン管理ビルド, 候補, ABI 別配布, 互換性, セキュリティ証拠, GA 後保証が検証可能な一覧として記録されています. 実装済みの機能は上記と ROADMAP のチェック済み項目のとおりです. GA 後保証などの未チェック項目は実装されていません.
 
 - [ROADMAP.md を見る](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template/blob/master/ROADMAP.md)
 

@@ -228,7 +228,7 @@ keyPassword=...
 
 ******
 
-ROADMAP.md sigue como lista verificable la compilación formal gestionada por el plugin, los candidatos, la entrega por ABI, la compatibilidad, las pruebas de seguridad y las garantías posteriores a GA.
+ROADMAP.md registra como lista verificable la compilación formal gestionada por el plugin, los candidatos, la entrega por ABI, la compatibilidad, las pruebas de seguridad y las garantías posteriores a GA. Las capacidades anteriores y los elementos marcados de ROADMAP reflejan lo implementado; los elementos sin marcar, como las garantías posteriores a GA, no se implementaron.
 
 - [Ver ROADMAP.md](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template/blob/master/ROADMAP.md)
 

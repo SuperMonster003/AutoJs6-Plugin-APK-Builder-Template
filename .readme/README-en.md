@@ -228,7 +228,7 @@ keyPassword=...
 
 ******
 
-ROADMAP.md tracks the formal plugin-managed build path, release candidates, per-ABI delivery, compatibility, security evidence, and post-GA assurance as a verifiable checklist. Discussion is welcome in Issues.
+ROADMAP.md records the formal plugin-managed build path, release candidates, per-ABI delivery, compatibility, security evidence, and post-GA assurance as a verifiable checklist. The capabilities above and the checked ROADMAP items reflect what is implemented; unchecked items such as post-GA assurance were not implemented.
 
 - [View ROADMAP.md](https://github.com/SuperMonster003/AutoJs6-Plugin-APK-Builder-Template/blob/master/ROADMAP.md)
 
